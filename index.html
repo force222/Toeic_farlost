@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2a41">
+<title>TOEIC Practice · Part 5 & Listening</title>
+<!-- ฟอนต์จาก Google Fonts (ถ้าออฟไลน์จะใช้ฟอนต์ของระบบแทนอัตโนมัติ) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1b2a41; --ink-soft: #3d4f6b; --paper: #f6f3ec; --card: #fff; --line: #e4ded2;
+    --accent: #c76a0a; --accent-bg: #fdf1e2; --muted: #6b7280;
+    --ok: #15803d; --ok-bg: #e7f6ec; --bad: #b91c1c; --bad-bg: #fdecec;
+    --radius: 14px; --nav-h: 64px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 17px/1.65 "IBM Plex Sans Thai", "Sarabun", "Leelawadee UI", system-ui, sans-serif;
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+  }
+  .en { font-family: "Source Serif 4", Georgia, "Times New Roman", serif; }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Header + Nav ---------- */
+  header {
+    position: sticky; top: 0; z-index: 10; background: var(--ink); color: #fff;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  }
+  .head-inner { max-width: 780px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: .2px; }
+  .brand small { display: block; font-weight: 400; opacity: .7; font-size: .78rem; }
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex;
+    background: #fff; border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom); height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  }
+  nav.tabs button {
+    flex: 1; border: 0; background: none; color: var(--muted); font-size: .8rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  nav.tabs button .ic { font-size: 1.35rem; line-height: 1; }
+  nav.tabs button[aria-current="page"] { color: var(--accent); font-weight: 600; }
+  @media (min-width: 768px) {
+    body { padding-bottom: 32px; }
+    nav.tabs { position: static; height: auto; background: none; border: 0; padding: 0; gap: 4px; }
+    nav.tabs button { flex-direction: row; gap: 6px; color: #c9d3e3; font-size: .95rem; padding: 6px 14px; border-radius: 999px; }
+    nav.tabs button .ic { font-size: 1rem; }
+    nav.tabs button[aria-current="page"] { color: var(--ink); background: #fff; }
+  }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 780px; margin: 0 auto; padding: 16px; }
+  .screen[hidden] { display: none; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; line-height: 1.3; }
+  h2 { font-size: 1.15rem; margin: 24px 0 10px; }
+  p.sub { margin: 0 0 16px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 50px; padding: 10px 20px; border-radius: 12px; border: 1px solid var(--line);
+    background: #fff; font-weight: 600;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.block { width: 100%; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* chips (เลือกหมวด/ตัวเลือก) */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    border: 1.5px solid var(--line); background: #fff; border-radius: 999px;
+    padding: 8px 14px; min-height: 44px; font-size: .92rem;
+  }
+  .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); color: #8a4705; font-weight: 600; }
+  .field-label { font-weight: 600; margin: 14px 0 8px; display: block; }
+  .field-label:first-child { margin-top: 0; }
+
+  /* stat tiles */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; text-align: center; }
+  .tile b { display: block; font-size: 1.45rem; line-height: 1.2; }
+  .tile span { font-size: .8rem; color: var(--muted); }
+
+  /* ---------- Quiz ---------- */
+  .qbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tag { display: inline-block; font-size: .78rem; padding: 2px 10px; border-radius: 999px; background: #e8edf5; color: var(--ink-soft); }
+  .timers { display: flex; gap: 12px; font-variant-numeric: tabular-nums; font-size: .9rem; }
+  .timers .warn { color: var(--bad); font-weight: 700; }
+  .progress { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
+  .progress > i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+  .sentence { font-size: 1.22rem; line-height: 1.7; margin: 0; }
+  .blank { display: inline-block; min-width: 5.5em; border-bottom: 2px solid var(--ink); text-align: center; color: var(--accent); font-weight: 600; }
+  .choices { display: grid; gap: 10px; margin: 16px 0; }
+  .choice {
+    display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
+    min-height: 56px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff;
+    font-size: 1.08rem; transition: border-color .15s, background .15s;
+  }
+  .choice:hover:not(:disabled) { border-color: var(--ink-soft); }
+  .choice .letter {
+    flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+    background: #eef1f6; font-weight: 700; font-size: .9rem; font-family: inherit;
+  }
+  .choice:disabled { cursor: default; }
+  .choice.correct { border-color: var(--ok); background: var(--ok-bg); }
+  .choice.correct .letter { background: var(--ok); color: #fff; }
+  .choice.wrong { border-color: var(--bad); background: var(--bad-bg); }
+  .choice.wrong .letter { background: var(--bad); color: #fff; }
+  .feedback { border-radius: var(--radius); padding: 16px; margin-bottom: 14px; border: 1px solid; }
+  .feedback.ok { background: var(--ok-bg); border-color: #b7e2c4; }
+  .feedback.bad { background: var(--bad-bg); border-color: #f3c1c1; }
+  .feedback h3 { margin: 0 0 6px; font-size: 1.1rem; }
+  .feedback .th { margin: 6px 0 10px; color: var(--ink-soft); }
+  .why { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; font-size: .95rem; }
+  .why li { background: rgba(255,255,255,.7); border-radius: 8px; padding: 8px 10px; }
+  .why li b { font-family: inherit; }
+  .next-wrap { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px); }
+  @media (min-width: 768px) { .next-wrap { bottom: 16px; } }
+  .kbd-hint { font-size: .8rem; color: var(--muted); text-align: center; margin-top: 8px; }
+  @media (hover: none) { .kbd-hint { display: none; } }
+
+  /* ---------- Listening: การ์ดเสียง ---------- */
+  .audio-ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .audio-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .audio-row .chip { min-height: 40px; padding: 6px 14px; }
+  .btn.ghost { background: #f3f5f9; border-color: transparent; min-height: 44px; font-weight: 500; }
+  .transcript { background: #f3f5f9; border-radius: 10px; padding: 12px 14px; margin: 10px 0 0; font-size: 1rem; line-height: 1.6; }
+  .transcript p { margin: 0 0 6px; }
+  .transcript p:last-child { margin: 0; }
+  .transcript .who { font-family: "IBM Plex Sans Thai", system-ui, sans-serif; font-weight: 700; color: var(--accent); margin-right: 6px; }
+  .lq { font-size: 1.1rem; font-weight: 600; margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .choice .hidden-text { color: var(--muted); font-size: .9rem; }
+  .note { font-size: .85rem; color: var(--bad); margin: 8px 0 0; }
+  .field-sub { font-size: .8rem; color: var(--muted); margin: 10px 0 6px; }
+  .group-qs { margin: 0 0 12px; padding-left: 1.4em; font-size: .95rem; color: var(--muted); }
+  .group-qs li { margin-bottom: 2px; }
+  .group-qs li.cur { color: var(--ink); font-weight: 600; }
+  .graphic { overflow-x: auto; margin-bottom: 12px; }
+  .graphic table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  .graphic caption { font-weight: 600; text-align: left; margin-bottom: 6px; }
+  .graphic th, .graphic td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+  .graphic th { background: #f3f5f9; }
+
+  /* ---------- Result / Lists ---------- */
+  .score-ring { text-align: center; padding: 24px 16px; }
+  .score-ring .big { font-size: 3rem; font-weight: 700; line-height: 1; }
+  .score-ring .pct { font-size: 1.2rem; color: var(--accent); font-weight: 600; margin-top: 6px; }
+  .review-item { border-left: 4px solid var(--bad); }
+  .review-item .ans { font-size: .95rem; margin: 8px 0; }
+  .list { list-style: none; padding: 0; margin: 0; }
+  .list li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
+  .list li:last-child { border-bottom: 0; }
+
+  /* ---------- Vocab ---------- */
+  .search { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; margin-bottom: 12px; }
+  .vgrid { display: grid; gap: 10px; }
+  @media (min-width: 640px) { .vgrid { grid-template-columns: 1fr 1fr; } }
+  .vcard { margin: 0; }
+  .vcard .w { font-size: 1.15rem; font-weight: 600; }
+  .vcard .pos { font-size: .78rem; color: var(--muted); margin-left: 6px; }
+  .vcard .ex { font-size: .95rem; color: var(--ink-soft); margin-top: 6px; font-style: italic; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="brand">TOEIC Practice<small>Part 5 Reading · Listening Part 2–3</small></div>
+    <nav class="tabs" aria-label="เมนูหลัก">
+      <button data-nav="home"><span class="ic" aria-hidden="true">✎</span>ฝึกทำข้อสอบ</button>
+      <button data-nav="vocab"><span class="ic" aria-hidden="true">▤</span>คำศัพท์</button>
+      <button data-nav="stats"><span class="ic" aria-hidden="true">◔</span>สถิติ</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen"></section>
+  <section id="quiz" class="screen" hidden></section>
+  <section id="result" class="screen" hidden></section>
+  <section id="vocab" class="screen" hidden></section>
+  <section id="stats" class="screen" hidden></section>
+</main>
+
+<script>
+/* =====================================================================
+   1) คลังข้อมูล — เพิ่มหมวด / โจทย์ / คำศัพท์ ได้ที่ส่วนนี้
+   ===================================================================== */
+
+// หมวดหมู่: key ใช้อ้างใน field "cat" ของโจทย์
+const CATEGORIES = {
+  pos:   "Part of Speech · ชนิดของคำ",
+  tense: "Verb Tense · กาลและรูปกริยา",
+  prep:  "Preposition / Conjunction · บุพบทและคำเชื่อม",
+  vocab: "Business Vocabulary · ศัพท์ธุรกิจ",
+  l2:    "Listening Part 2 · ถาม-ตอบ",
+  l3:    "Listening Part 3 · บทสนทนา",
+};
+// หมวดใดเป็น Listening (ที่เหลือถือเป็น Reading)
+const LISTENING_CATS = ["l2", "l3"];
+
+/* รูปแบบโจทย์ Part 5 (Reading) 1 ข้อ:
+   id      : รหัสไม่ซ้ำกัน (ใช้เก็บสถิติข้อที่ผิด ห้ามเปลี่ยนภายหลัง)
+   cat     : key จาก CATEGORIES
+   q       : ประโยค ใช้ ------- แทนช่องว่าง
+   choices : ตัวเลือก 4 ตัว (A–D)
+   answer  : index ของคำตอบที่ถูก (0=A, 1=B, 2=C, 3=D)
+   th      : คำแปลประโยค
+   explain : คำอธิบายหลัก
+   why     : เหตุผลรายตัวเลือก เรียงตาม A–D (4 ข้อ)                        */
+const QUESTIONS = [
+  // ---------- Part of Speech ----------
+  { id: "pos-01", cat: "pos",
+    q: "The new marketing strategy was ------- successful in attracting younger customers.",
+    choices: ["surprise", "surprised", "surprising", "surprisingly"], answer: 3,
+    th: "กลยุทธ์การตลาดใหม่ประสบความสำเร็จอย่างน่าประหลาดใจในการดึงดูดลูกค้าที่อายุน้อยกว่า",
+    explain: "ช่องว่างอยู่หน้าคำคุณศัพท์ successful จึงต้องใช้ Adverb (กริยาวิเศษณ์) มาขยาย Adjective",
+    why: ["surprise เป็นคำนาม/คำกริยา ขยายคำคุณศัพท์ไม่ได้",
+          "surprised เป็น Adjective — Adjective ไม่ขยาย Adjective ด้วยกัน",
+          "surprising เป็น Adjective — Adjective ไม่ขยาย Adjective ด้วยกัน",
+          "ถูกต้อง: surprisingly เป็น Adverb ขยาย successful"] },
+  { id: "pos-02", cat: "pos",
+    q: "Ms. Tanaka gave a very ------- presentation at the annual shareholders' meeting.",
+    choices: ["inform", "informative", "information", "informatively"], answer: 1,
+    th: "คุณทานากะนำเสนองานที่ให้ข้อมูลเป็นประโยชน์มากในการประชุมผู้ถือหุ้นประจำปี",
+    explain: "โครงสร้าง a + very + ______ + คำนาม (presentation) → ช่องว่างต้องเป็น Adjective ขยายคำนาม และ very ขยาย Adjective",
+    why: ["inform เป็นคำกริยา วางหน้าคำนามแบบนี้ไม่ได้",
+          "ถูกต้อง: informative (adj.) = ให้ข้อมูลเป็นประโยชน์ ขยาย presentation",
+          "information เป็นคำนามนับไม่ได้ และ very ขยายคำนามไม่ได้",
+          "informatively เป็น Adverb ขยายคำนามไม่ได้"] },
+  { id: "pos-03", cat: "pos",
+    q: "All employees must submit their expense reports for ------- by Friday.",
+    choices: ["approve", "approved", "approval", "approvingly"], answer: 2,
+    th: "พนักงานทุกคนต้องส่งรายงานค่าใช้จ่ายเพื่อขออนุมัติภายในวันศุกร์",
+    explain: "หลังคำบุพบท (for) ต้องตามด้วยคำนามหรือ V-ing → approval (n.) = การอนุมัติ",
+    why: ["approve เป็นกริยารูปปกติ ไม่ตามหลังบุพบท",
+          "approved เป็นกริยาช่อง 2/3 หรือ Adjective ไม่ใช่คำนาม",
+          "ถูกต้อง: approval เป็นคำนาม ตามหลังบุพบท for ได้",
+          "approvingly เป็น Adverb ไม่ทำหน้าที่เป็นกรรมของบุพบท"] },
+  { id: "pos-04", cat: "pos",
+    q: "The company's profits increased ------- after it entered the Asian market.",
+    choices: ["significant", "significance", "signify", "significantly"], answer: 3,
+    th: "กำไรของบริษัทเพิ่มขึ้นอย่างมีนัยสำคัญหลังจากเข้าสู่ตลาดเอเชีย",
+    explain: "ช่องว่างอยู่หลังกริยา increased (อกรรมกริยา) จึงต้องใช้ Adverb บอกลักษณะการเพิ่มขึ้น",
+    why: ["significant เป็น Adjective ขยายกริยาไม่ได้",
+          "significance เป็นคำนาม — increase ในที่นี้ไม่ต้องการกรรม",
+          "signify เป็นคำกริยา ไม่สามารถวางต่อกริยาอีกตัวได้",
+          "ถูกต้อง: significantly (adv.) ขยายกริยา increased"] },
+  { id: "pos-05", cat: "pos",
+    q: "Several ------- have applied for the position of regional manager.",
+    choices: ["applicants", "applications", "apply", "applicable"], answer: 0,
+    th: "ผู้สมัครหลายคนได้สมัครตำแหน่งผู้จัดการภูมิภาค",
+    explain: "ช่องว่างเป็นประธานของกริยา have applied (สมัคร) → ต้องเป็นคำนามที่เป็น 'คน' คือ applicants",
+    why: ["ถูกต้อง: applicants = ผู้สมัคร (คน) ทำกริยา apply ได้",
+          "applications = ใบสมัคร (สิ่งของ) — ใบสมัครไปสมัครงานเองไม่ได้ ความหมายผิด",
+          "apply เป็นคำกริยา เป็นประธานหลัง Several ไม่ได้",
+          "applicable เป็น Adjective (ที่ใช้ได้) เป็นประธานไม่ได้"] },
+
+  // ---------- Verb Tense ----------
+  { id: "tense-01", cat: "tense",
+    q: "By the time the CEO arrives, the staff ------- the conference room.",
+    choices: ["prepare", "will have prepared", "prepared", "have prepared"], answer: 1,
+    th: "เมื่อถึงเวลาที่ซีอีโอมาถึง พนักงานจะได้เตรียมห้องประชุมเสร็จเรียบร้อยแล้ว",
+    explain: "By the time + Present Simple (อนาคต) → ประโยคหลักใช้ Future Perfect (will have + V3) แสดงว่าเหตุการณ์เสร็จก่อนจุดเวลาในอนาคต",
+    why: ["prepare (Present Simple) ไม่สื่อว่าเสร็จก่อนเวลาในอนาคต",
+          "ถูกต้อง: Future Perfect ใช้คู่กับ By the time + ประโยคปัจจุบัน",
+          "prepared (Past Simple) ใช้กับอดีต แต่ arrives บอกอนาคต",
+          "have prepared (Present Perfect) ไม่ใช้กับจุดเวลาในอนาคต"] },
+  { id: "tense-02", cat: "tense",
+    q: "Mr. Lee ------- for this company since 2015.",
+    choices: ["works", "is working", "has worked", "worked"], answer: 2,
+    th: "คุณลีทำงานให้บริษัทนี้มาตั้งแต่ปี 2015",
+    explain: "since + จุดเวลา บอกการกระทำที่เริ่มในอดีตและต่อเนื่องถึงปัจจุบัน → Present Perfect (has + V3)",
+    why: ["works (Present Simple) ใช้กับ since ไม่ได้",
+          "is working (Present Continuous) ใช้กับ since ไม่ได้",
+          "ถูกต้อง: has worked + since 2015",
+          "worked (Past Simple) แปลว่าจบไปแล้ว ขัดกับ since ที่ต่อเนื่องถึงปัจจุบัน"] },
+  { id: "tense-03", cat: "tense",
+    q: "The shipment ------- yesterday afternoon, so it should arrive on Monday.",
+    choices: ["is sent", "was sent", "has been sent", "will be sent"], answer: 1,
+    th: "สินค้าถูกส่งออกไปเมื่อบ่ายวานนี้ ดังนั้นน่าจะมาถึงในวันจันทร์",
+    explain: "yesterday afternoon = เวลาในอดีตที่ระบุชัด และสินค้า 'ถูก' ส่ง → Past Simple Passive (was + V3)",
+    why: ["is sent เป็นปัจจุบัน ขัดกับ yesterday",
+          "ถูกต้อง: was sent (อดีต + ถูกกระทำ)",
+          "has been sent (Present Perfect) ใช้กับเวลาในอดีตที่ระบุชัดอย่าง yesterday ไม่ได้",
+          "will be sent เป็นอนาคต ขัดกับ yesterday"] },
+  { id: "tense-04", cat: "tense",
+    q: "If the budget ------- approved next week, construction will begin in March.",
+    choices: ["is", "will be", "was", "has"], answer: 0,
+    th: "ถ้างบประมาณได้รับอนุมัติในสัปดาห์หน้า การก่อสร้างจะเริ่มในเดือนมีนาคม",
+    explain: "Conditional แบบที่ 1: If + Present Simple, will + V1 — แม้จะพูดถึงอนาคต แต่ใน If-clause ใช้ Present Simple",
+    why: ["ถูกต้อง: If + is approved (Present Simple Passive)",
+          "will be — ห้ามใช้ will ใน If-clause ของ Conditional แบบที่ 1",
+          "was ใช้กับ Conditional แบบที่ 2 (คู่กับ would) ไม่ใช่ will",
+          "has approved จะเป็นประโยคกรรมวาจกไม่ได้ (งบประมาณต้อง 'ถูก' อนุมัติ)"] },
+  { id: "tense-05", cat: "tense",
+    q: "Currently, our technicians ------- the network problem in the main office.",
+    choices: ["investigate", "are investigating", "investigated", "have investigated"], answer: 1,
+    th: "ขณะนี้ช่างเทคนิคของเรากำลังตรวจสอบปัญหาเครือข่ายที่สำนักงานใหญ่",
+    explain: "Currently (ขณะนี้) บอกการกระทำที่กำลังเกิดขึ้น → Present Continuous (are + V-ing)",
+    why: ["investigate (Present Simple) ใช้กับนิสัย/ความจริงทั่วไป ไม่ใช่สิ่งที่กำลังทำ",
+          "ถูกต้อง: are investigating = กำลังตรวจสอบอยู่",
+          "investigated เป็นอดีต ขัดกับ Currently",
+          "have investigated สื่อว่าทำเสร็จแล้ว ไม่ตรงกับ 'ขณะนี้กำลังทำ'"] },
+
+  // ---------- Preposition / Conjunction ----------
+  { id: "prep-01", cat: "prep",
+    q: "The outdoor event was postponed ------- the heavy rain.",
+    choices: ["because", "due to", "although", "despite"], answer: 1,
+    th: "งานกลางแจ้งถูกเลื่อนออกไปเนื่องจากฝนตกหนัก",
+    explain: "หลังช่องว่างเป็นคำนามวลี (the heavy rain) ไม่ใช่ประโยค และความหมายเป็น 'เหตุผล' → due to (บุพบท)",
+    why: ["because เป็นคำเชื่อม ต้องตามด้วยประโยค (ต้องใช้ because of จึงจะตามด้วยคำนามได้)",
+          "ถูกต้อง: due to + คำนาม = เนื่องจาก",
+          "although เป็นคำเชื่อม ต้องตามด้วยประโยค และความหมายขัดแย้ง ไม่ใช่เหตุผล",
+          "despite = แม้ว่า (ขัดแย้ง) ความหมายไม่เข้ากัน"] },
+  { id: "prep-02", cat: "prep",
+    q: "------- the price increase, sales of the product remained strong.",
+    choices: ["Although", "Despite", "Because of", "However"], answer: 1,
+    th: "แม้ราคาจะเพิ่มขึ้น ยอดขายของสินค้านั้นก็ยังคงแข็งแกร่ง",
+    explain: "ความหมายขัดแย้ง (ราคาขึ้น แต่ยอดขายยังดี) และตามด้วยคำนามวลี → Despite (บุพบท)",
+    why: ["Although ความหมายถูก แต่เป็นคำเชื่อมต้องตามด้วยประโยค (S+V)",
+          "ถูกต้อง: Despite + คำนาม = แม้ว่า",
+          "Because of = เพราะ ความหมายไม่เข้ากับบริบทที่ขัดแย้ง",
+          "However เป็นคำเชื่อมระหว่างประโยค ใช้นำหน้าคำนามวลีแบบนี้ไม่ได้"] },
+  { id: "prep-03", cat: "prep",
+    q: "The report must be submitted ------- the end of the month.",
+    choices: ["by", "until", "since", "during"], answer: 0,
+    th: "ต้องส่งรายงานภายในสิ้นเดือน",
+    explain: "by + เวลา = ไม่เกิน/ภายใน (กำหนดส่ง deadline) ใช้กับการกระทำที่เกิดครั้งเดียว เช่น submit",
+    why: ["ถูกต้อง: by = ภายใน (deadline)",
+          "until = จนถึง ใช้กับการกระทำที่ต่อเนื่อง เช่น wait until ไม่ใช่ submit",
+          "since ใช้บอกจุดเริ่มต้นในอดีต คู่กับ Present Perfect",
+          "during = ระหว่าง ใช้กับช่วงเวลา ไม่ใช่กำหนดส่ง"] },
+  { id: "prep-04", cat: "prep",
+    q: "Customers can return items ------- they keep the original receipt.",
+    choices: ["unless", "as long as", "despite", "in spite of"], answer: 1,
+    th: "ลูกค้าสามารถคืนสินค้าได้ ตราบใดที่ยังเก็บใบเสร็จต้นฉบับไว้",
+    explain: "ช่องว่างตามด้วยประโยค (they keep...) และความหมายเป็น 'เงื่อนไข' → as long as (ตราบใดที่)",
+    why: ["unless = ถ้าไม่ ความหมายกลับกัน (คืนได้ถ้าไม่เก็บใบเสร็จ ไม่สมเหตุสมผล)",
+          "ถูกต้อง: as long as + ประโยค = ตราบใดที่",
+          "despite เป็นบุพบท ตามด้วยประโยคไม่ได้",
+          "in spite of เป็นบุพบท ตามด้วยประโยคไม่ได้"] },
+  { id: "prep-05", cat: "prep",
+    q: "Ms. Garcia has been working on the project ------- three months.",
+    choices: ["since", "for", "during", "within"], answer: 1,
+    th: "คุณการ์เซียทำโปรเจกต์นี้มาเป็นเวลาสามเดือนแล้ว",
+    explain: "for + ระยะเวลา (three months) ใช้กับ Present Perfect (Continuous) บอกว่าทำมานานเท่าไร",
+    why: ["since ต้องตามด้วยจุดเวลา (since March) ไม่ใช่ระยะเวลา",
+          "ถูกต้อง: for + ระยะเวลา",
+          "during ตามด้วยชื่อช่วงเวลา/เหตุการณ์ (during the meeting) ไม่ใช่จำนวนเวลา",
+          "within = ภายใน (ไม่เกิน) ใช้กับการทำให้เสร็จ ไม่ใช้บอกระยะเวลาที่ทำต่อเนื่อง"] },
+
+  // ---------- Business Vocabulary ----------
+  { id: "vocab-01", cat: "vocab",
+    q: "The marketing team will ------- the results of the survey at tomorrow's meeting.",
+    choices: ["present", "attend", "arrive", "occur"], answer: 0,
+    th: "ทีมการตลาดจะนำเสนอผลสำรวจในการประชุมพรุ่งนี้",
+    explain: "present the results = นำเสนอผลลัพธ์ เป็นคำกริยาที่ต้องการกรรม และความหมายเข้ากับบริบทการประชุม",
+    why: ["ถูกต้อง: present = นำเสนอ",
+          "attend = เข้าร่วม (attend a meeting) ใช้กับ results ไม่ได้",
+          "arrive = มาถึง เป็นอกรรมกริยา ไม่มีกรรมตามหลัง",
+          "occur = เกิดขึ้น เป็นอกรรมกริยา ไม่มีกรรมตามหลัง"] },
+  { id: "vocab-02", cat: "vocab",
+    q: "Please keep your receipt as ------- of purchase.",
+    choices: ["proof", "reason", "sign", "cause"], answer: 0,
+    th: "กรุณาเก็บใบเสร็จไว้เป็นหลักฐานการซื้อ",
+    explain: "proof of purchase = หลักฐานการซื้อ เป็นวลีที่พบบ่อยมากในข้อสอบ TOEIC (คืนสินค้า/รับประกัน)",
+    why: ["ถูกต้อง: proof of purchase = หลักฐานการซื้อ",
+          "reason = เหตุผล ไม่ใช้คู่กับ of purchase ในความหมายนี้",
+          "sign = สัญญาณ/ป้าย ความหมายไม่เข้ากัน",
+          "cause = สาเหตุ ความหมายไม่เข้ากัน"] },
+  { id: "vocab-03", cat: "vocab",
+    q: "Due to high demand, the product is temporarily out of -------.",
+    choices: ["order", "stock", "date", "charge"], answer: 1,
+    th: "เนื่องจากความต้องการสูง สินค้าจึงหมดสต็อกชั่วคราว",
+    explain: "out of stock = สินค้าหมด สอดคล้องกับเหตุผล high demand (ความต้องการสูง)",
+    why: ["out of order = เสีย/ใช้งานไม่ได้ (เช่น เครื่องจักร) ไม่เกี่ยวกับความต้องการสูง",
+          "ถูกต้อง: out of stock = สินค้าหมด",
+          "out of date = ล้าสมัย/หมดอายุ ไม่เกี่ยวกับความต้องการสูง",
+          "free of charge = ฟรี ส่วน out of charge ไม่ใช่สำนวนที่ใช้"] },
+  { id: "vocab-04", cat: "vocab",
+    q: "The company offers a competitive salary and excellent ------- such as health insurance.",
+    choices: ["benefits", "profits", "revenues", "deposits"], answer: 0,
+    th: "บริษัทเสนอเงินเดือนที่แข่งขันได้และสวัสดิการดีเยี่ยม เช่น ประกันสุขภาพ",
+    explain: "benefits = สวัสดิการพนักงาน (ประกันสุขภาพ วันลา ฯลฯ) ตรงกับตัวอย่าง health insurance",
+    why: ["ถูกต้อง: benefits = สวัสดิการ",
+          "profits = กำไร (ของบริษัท) ไม่ใช่สิ่งที่เสนอให้พนักงาน",
+          "revenues = รายได้ของบริษัท ไม่ใช่สวัสดิการ",
+          "deposits = เงินฝาก/เงินมัดจำ ความหมายไม่เข้ากัน"] },
+  { id: "vocab-05", cat: "vocab",
+    q: "Applicants must have at least three years of ------- experience in sales.",
+    choices: ["relevant", "eventual", "frequent", "temporary"], answer: 0,
+    th: "ผู้สมัครต้องมีประสบการณ์ที่เกี่ยวข้องด้านการขายอย่างน้อยสามปี",
+    explain: "relevant experience = ประสบการณ์ที่เกี่ยวข้อง เป็นคู่คำ (collocation) ที่พบบ่อยในประกาศรับสมัครงาน",
+    why: ["ถูกต้อง: relevant = ที่เกี่ยวข้อง",
+          "eventual = ในที่สุด/ท้ายที่สุด ไม่ใช้ขยาย experience",
+          "frequent = บ่อยครั้ง ไม่เข้ากับ experience ในบริบทนี้",
+          "temporary = ชั่วคราว ไม่สมเหตุสมผลกับการกำหนดคุณสมบัติ 3 ปี"] },
+
+  // ---------- Part 5 ระดับสอบจริง (level: 2) ----------
+  { id: "pos-11", cat: "pos", level: 2,
+    q: "The award will be given to the employee ------- proposal saves the company the most money.",
+    choices: ["who", "whose", "whom", "which"], answer: 1,
+    th: "รางวัลจะมอบให้พนักงานที่ข้อเสนอของเขาช่วยให้บริษัทประหยัดเงินได้มากที่สุด",
+    explain: "ช่องว่างอยู่ระหว่างคำนาม employee กับคำนาม proposal และแสดงความเป็นเจ้าของ (ข้อเสนอ 'ของ' พนักงาน) → Relative pronoun whose + คำนาม",
+    why: ["who ต้องตามด้วยกริยาทันที (who proposes...) ตามด้วยคำนาม proposal ไม่ได้",
+          "ถูกต้อง: whose + คำนาม แสดงความเป็นเจ้าของ",
+          "whom ทำหน้าที่กรรม ตามด้วยคำนามไม่ได้",
+          "which ใช้กับสิ่งของ แต่ employee เป็นคน"] },
+  { id: "pos-12", cat: "pos", level: 2,
+    q: "This quarter's sales were ------- higher than analysts had predicted.",
+    choices: ["very", "much", "more", "most"], answer: 1,
+    th: "ยอดขายไตรมาสนี้สูงกว่าที่นักวิเคราะห์คาดการณ์ไว้มาก",
+    explain: "higher เป็นขั้นกว่า (comparative) คำที่ขยายขั้นกว่าได้คือ much, far, even, considerably, significantly",
+    why: ["very ขยายขั้นกว่าไม่ได้ (very high ได้ แต่ very higher ไม่ได้)",
+          "ถูกต้อง: much + comparative",
+          "more higher เป็นขั้นกว่าซ้อน ผิดไวยากรณ์",
+          "most เป็นขั้นสุด ใช้กับ higher ไม่ได้"] },
+  { id: "pos-13", cat: "pos", level: 2,
+    q: "Employees ------- in attending the leadership workshop should register by Friday.",
+    choices: ["interest", "interesting", "interested", "interests"], answer: 2,
+    th: "พนักงานที่สนใจเข้าร่วมเวิร์กช็อปภาวะผู้นำควรลงทะเบียนภายในวันศุกร์",
+    explain: "ประโยคมีกริยาหลัก should register แล้ว ช่องว่างจึงเป็นส่วนขยาย Employees แบบย่อ Relative clause (who are interested in) → interested (รู้สึกสนใจ ใช้กับคน)",
+    why: ["interest ถ้าเป็นกริยาจะทำให้ประโยคมีกริยาแท้สองตัว",
+          "interesting = น่าสนใจ ใช้บรรยายสิ่งที่ทำให้คนสนใจ ไม่ใช่ความรู้สึกของพนักงาน",
+          "ถูกต้อง: (who are) interested in + V-ing",
+          "interests เป็นกริยาผันแล้วหรือคำนามพหูพจน์ ทำให้โครงสร้างประโยคผิด"] },
+  { id: "tense-11", cat: "tense", level: 2,
+    q: "The board recommended that the merger ------- until the audit is complete.",
+    choices: ["is postponed", "be postponed", "was postponed", "will postpone"], answer: 1,
+    th: "คณะกรรมการแนะนำให้เลื่อนการควบรวมกิจการออกไปจนกว่าการตรวจสอบบัญชีจะเสร็จ",
+    explain: "หลังกริยาแนะนำ/เรียกร้อง (recommend, suggest, request, insist) + that ใช้ Subjunctive คือกริยารูปฐานทุกประธาน และการควบรวม 'ถูก' เลื่อน → be postponed",
+    why: ["is postponed ไม่ใช่รูป Subjunctive",
+          "ถูกต้อง: recommend that + S + be + V3",
+          "was postponed ไม่ใช่รูป Subjunctive (แม้กริยาหลักจะเป็นอดีต)",
+          "will postpone เป็น Active (การควบรวมเลื่อนตัวเองไม่ได้) และไม่ใช่รูป Subjunctive"] },
+  { id: "tense-12", cat: "tense", level: 2,
+    q: "Ms. Ruiz ------- the Tokyo office for nearly a decade when she was promoted to regional director.",
+    choices: ["has managed", "had been managing", "is managing", "will have managed"], answer: 1,
+    th: "คุณรุยซ์บริหารสำนักงานโตเกียวมาเกือบสิบปีตอนที่ได้รับการเลื่อนตำแหน่งเป็นผู้อำนวยการภูมิภาค",
+    explain: "การกระทำต่อเนื่องเป็นระยะเวลา (for nearly a decade) ก่อนอีกเหตุการณ์ในอดีต (was promoted) → Past Perfect Continuous (had been + V-ing)",
+    why: ["has managed (Present Perfect) เชื่อมกับปัจจุบัน ใช้คู่กับ when + อดีตแบบนี้ไม่ได้",
+          "ถูกต้อง: ต่อเนื่องมาจนถึงอีกเหตุการณ์ในอดีต",
+          "is managing เป็นปัจจุบัน ขัดกับ was promoted",
+          "will have managed เป็นอนาคต ขัดกับ was promoted"] },
+  { id: "prep-11", cat: "prep", level: 2,
+    q: "------- you need further assistance, please contact our customer service team.",
+    choices: ["Should", "Unless", "Whether", "In case of"], answer: 0,
+    th: "หากท่านต้องการความช่วยเหลือเพิ่มเติม โปรดติดต่อทีมบริการลูกค้าของเรา",
+    explain: "Should + S + V1 คือการละ If แล้วสลับที่ (Inversion) มีความหมายเท่ากับ If you need... พบบ่อยในจดหมายธุรกิจ",
+    why: ["ถูกต้อง: Should you need = If you need",
+          "Unless = ถ้าไม่ ความหมายกลับกัน (ถ้าไม่ต้องการความช่วยเหลือให้ติดต่อ — ไม่สมเหตุสมผล)",
+          "Whether ต้องมี or (not) และใช้นำเงื่อนไขแบบนี้ไม่ได้",
+          "In case of เป็นบุพบท ต้องตามด้วยคำนาม ไม่ใช่ประโยค"] },
+  { id: "prep-12", cat: "prep", level: 2,
+    q: "The position requires ------- a degree in accounting and at least five years of experience.",
+    choices: ["either", "neither", "both", "whether"], answer: 2,
+    th: "ตำแหน่งนี้ต้องการทั้งปริญญาด้านบัญชีและประสบการณ์อย่างน้อยห้าปี",
+    explain: "คำเชื่อมแบบคู่ (Correlative) ต้องจับคู่ให้ถูก: both...and / either...or / neither...nor / whether...or — ในประโยคมี and จึงต้องใช้ both",
+    why: ["either คู่กับ or ไม่ใช่ and",
+          "neither คู่กับ nor และความหมายเป็นปฏิเสธ",
+          "ถูกต้อง: both A and B",
+          "whether คู่กับ or ใช้นำประโยคแสดงทางเลือก"] },
+  { id: "vocab-11", cat: "vocab", level: 2,
+    q: "The new software will ------- the process of tracking customer orders.",
+    choices: ["streamline", "undergo", "comply", "adhere"], answer: 0,
+    th: "ซอฟต์แวร์ใหม่จะทำให้กระบวนการติดตามคำสั่งซื้อของลูกค้าคล่องตัวขึ้น",
+    explain: "streamline (v.) = ทำให้ง่ายและมีประสิทธิภาพขึ้น เป็นกริยาที่มีกรรมได้ (streamline the process) พบบ่อยในข้อสอบระดับสูง",
+    why: ["ถูกต้อง: streamline the process",
+          "undergo = ผ่าน/ประสบ (undergo changes) ประธานต้องเป็นสิ่งที่ถูกเปลี่ยน ไม่ใช่ซอฟต์แวร์",
+          "comply เป็นอกรรมกริยา ต้องใช้ comply with และแปลว่าปฏิบัติตาม",
+          "adhere เป็นอกรรมกริยา ต้องใช้ adhere to และแปลว่ายึดถือ"] },
+  { id: "vocab-12", cat: "vocab", level: 2,
+    q: "All expenses must be reported ------- the guidelines outlined in the employee handbook.",
+    choices: ["in accordance with", "on behalf of", "in addition to", "regardless"], answer: 0,
+    th: "ค่าใช้จ่ายทั้งหมดต้องรายงานตามแนวทางที่ระบุไว้ในคู่มือพนักงาน",
+    explain: "in accordance with = เป็นไปตาม (กฎ/แนวทาง/ข้อตกลง) มักใช้คู่กับ guidelines, regulations, policy",
+    why: ["ถูกต้อง: in accordance with the guidelines",
+          "on behalf of = ในนามของ (ใช้กับคน/องค์กร) ความหมายไม่เข้า",
+          "in addition to = นอกจาก...แล้ว ความหมายไม่เข้า",
+          "regardless ต้องใช้ regardless of และความหมาย (โดยไม่คำนึงถึง) ขัดกับบริบท"] },
+  { id: "vocab-13", cat: "vocab", level: 2,
+    q: "Tickets for the conference are selling quickly, so early registration is ------- recommended.",
+    choices: ["highly", "highest", "height", "high"], answer: 0,
+    th: "บัตรเข้างานประชุมขายดีมาก จึงขอแนะนำอย่างยิ่งให้ลงทะเบียนล่วงหน้า",
+    explain: "ช่องว่างขยายกริยา recommended จึงต้องเป็น Adverb — highly = อย่างยิ่ง เป็นคู่คำตายตัว highly recommended",
+    why: ["ถูกต้อง: highly recommended = แนะนำอย่างยิ่ง",
+          "highest เป็นขั้นสุดของ Adjective",
+          "height เป็นคำนาม (ความสูง)",
+          "high เป็น Adverb ได้ แต่หมายถึงความสูงทางกายภาพ (fly high) ไม่ใช้ขยาย recommended"] },
+
+  /* ---------- Listening ----------
+     โจทย์ Listening ใช้ field เหมือน Part 5 และเพิ่ม:
+     audio       : บทพูด [{ who: "M" | "W", text }] — เสียงอ่านด้วย Web Speech API (M = ชาย, W = หญิง)
+     hideChoices : true = ตัวเลือกเป็นเสียง ไม่แสดงตัวหนังสือจนกว่าจะตอบ (แบบ Part 2 ของจริง มี 3 ตัวเลือก)
+     q           : Part 2 = ประโยคคำถามที่ได้ยิน / Part 3 = คำถามที่พิมพ์ให้อ่าน
+     th          : คำแปลบทพูด                                                             */
+
+  // ---------- Listening Part 2: Question–Response ----------
+  { id: "l2-01", cat: "l2", hideChoices: true,
+    audio: [{ who: "W", text: "When does the training session start?" }],
+    q: "When does the training session start?",
+    choices: ["In the main conference room.", "At nine thirty tomorrow.", "Yes, it was very useful."], answer: 1,
+    th: "การอบรมเริ่มเมื่อไร? → (A) ที่ห้องประชุมใหญ่ (B) เก้าโมงครึ่งพรุ่งนี้ (C) ใช่ มันมีประโยชน์มาก",
+    explain: "คำถามขึ้นต้นด้วย When = ถามเวลา คำตอบที่ถูกต้องต้องบอกเวลา → At nine thirty tomorrow",
+    why: ["ตอบสถานที่ (ตอบคำถาม Where) ไม่ใช่เวลา",
+          "ถูกต้อง: บอกเวลาตรงกับคำถาม When",
+          "คำถาม Wh- ตอบด้วย Yes/No ไม่ได้ และใช้อดีต (was) ทั้งที่การอบรมยังไม่เริ่ม"] },
+  { id: "l2-02", cat: "l2", hideChoices: true,
+    audio: [{ who: "M", text: "Who's in charge of the new product launch?" }],
+    q: "Who's in charge of the new product launch?",
+    choices: ["Ms. Patel from marketing.", "Next Thursday.", "It was launched last year."], answer: 0,
+    th: "ใครรับผิดชอบการเปิดตัวสินค้าใหม่? → (A) คุณพาเทลจากฝ่ายการตลาด (B) วันพฤหัสหน้า (C) มันเปิดตัวไปเมื่อปีที่แล้ว",
+    explain: "Who = ถามบุคคล คำตอบต้องเป็นชื่อคน/ตำแหน่ง/แผนก → Ms. Patel from marketing",
+    why: ["ถูกต้อง: ตอบชื่อบุคคลตรงกับ Who",
+          "ตอบเวลา (ตอบคำถาม When)",
+          "กับดักคำซ้ำ: ใช้คำว่า launch เหมือนคำถาม แต่ไม่ได้ตอบว่าใคร และสินค้า 'ใหม่' จะเปิดตัวไปแล้วเมื่อปีที่แล้วไม่ได้"] },
+  { id: "l2-03", cat: "l2", hideChoices: true,
+    audio: [{ who: "W", text: "Why was the shipment delayed?" }],
+    q: "Why was the shipment delayed?",
+    choices: ["By express mail.", "Because of a problem at the warehouse.", "About twenty boxes."], answer: 1,
+    th: "ทำไมการจัดส่งถึงล่าช้า? → (A) ทางไปรษณีย์ด่วน (B) เพราะมีปัญหาที่คลังสินค้า (C) ประมาณยี่สิบกล่อง",
+    explain: "Why = ถามเหตุผล คำตอบมักขึ้นต้นด้วย Because / Because of / Due to",
+    why: ["กับดักคำที่เกี่ยวข้อง: express mail เกี่ยวกับการส่งของ แต่ตอบวิธีการ (How)",
+          "ถูกต้อง: บอกเหตุผลด้วย Because of",
+          "ตอบจำนวน (How many) ไม่ใช่เหตุผล"] },
+  { id: "l2-04", cat: "l2", hideChoices: true,
+    audio: [{ who: "M", text: "Would you like me to print the agenda for the meeting?" }],
+    q: "Would you like me to print the agenda for the meeting?",
+    choices: ["That would be great, thanks.", "The printer is on the second floor.", "It lasted two hours."], answer: 0,
+    th: "ให้ผมพิมพ์วาระการประชุมให้ไหม? → (A) ดีเลย ขอบคุณ (B) เครื่องพิมพ์อยู่ชั้นสอง (C) มันใช้เวลาสองชั่วโมง",
+    explain: "Would you like me to...? = ประโยคเสนอความช่วยเหลือ คำตอบที่เหมาะสมคือตอบรับหรือปฏิเสธอย่างสุภาพ",
+    why: ["ถูกต้อง: ตอบรับข้อเสนออย่างสุภาพ",
+          "กับดักเสียงคล้าย: print → printer แต่ไม่ได้ตอบรับ/ปฏิเสธข้อเสนอ",
+          "พูดถึงระยะเวลาในอดีต ไม่เกี่ยวกับข้อเสนอ"] },
+  { id: "l2-05", cat: "l2", hideChoices: true,
+    audio: [{ who: "W", text: "You've already reviewed the contract, haven't you?" }],
+    q: "You've already reviewed the contract, haven't you?",
+    choices: ["A contractor fixed it.", "Yes, I finished it this morning.", "Please review it carefully."], answer: 1,
+    th: "คุณตรวจสัญญาไปแล้วใช่ไหม? → (A) ผู้รับเหมาซ่อมมันแล้ว (B) ใช่ ผมตรวจเสร็จเมื่อเช้านี้ (C) กรุณาตรวจอย่างละเอียด",
+    explain: "Tag question (..., haven't you?) ถามเพื่อยืนยัน ตอบ Yes/No แล้วตามด้วยข้อมูลเพิ่มเติมได้",
+    why: ["กับดักเสียงคล้าย: contract → contractor ความหมายไม่เกี่ยวข้อง",
+          "ถูกต้อง: ยืนยันด้วย Yes และบอกว่าเสร็จเมื่อไร",
+          "กับดักคำซ้ำ: review ซ้ำกับคำถาม แต่เป็นการสั่ง ไม่ใช่การตอบ"] },
+
+  // ---------- Listening Part 2 ระดับสอบจริง: คำตอบอ้อม ----------
+  { id: "l2-11", cat: "l2", level: 2, hideChoices: true,
+    audio: [{ who: "W", text: "Should we hire a caterer for the retirement party, or order food ourselves?" }],
+    q: "Should we hire a caterer for the retirement party, or order food ourselves?",
+    choices: ["The budget is already pretty tight.", "He's retiring at the end of the month.", "Yes, the party was a lot of fun."], answer: 0,
+    th: "เราควรจ้างบริษัทจัดเลี้ยงสำหรับงานเลี้ยงเกษียณ หรือสั่งอาหารเองดี? → (A) งบประมาณก็ตึงมากอยู่แล้ว (B) เขาจะเกษียณสิ้นเดือนนี้ (C) ใช่ งานเลี้ยงสนุกมาก",
+    explain: "คำถามแบบให้เลือก (A or B?) ระดับยากมักตอบอ้อม — 'งบตึง' สื่อว่าควรเลือกทางที่ถูกกว่า คือสั่งอาหารเอง",
+    why: ["ถูกต้อง: คำตอบอ้อมที่ให้เหตุผลช่วยตัดสินใจ",
+          "กับดักคำเกี่ยวข้อง: retiring เกี่ยวกับ retirement แต่ไม่ได้ตอบว่าเลือกแบบไหน",
+          "คำถามแบบให้เลือก (or) ตอบ Yes ไม่ได้ และใช้อดีตกับงานที่ยังไม่จัด"] },
+  { id: "l2-12", cat: "l2", level: 2, hideChoices: true,
+    audio: [{ who: "M", text: "Why hasn't the new printer been installed yet?" }],
+    q: "Why hasn't the new printer been installed yet?",
+    choices: ["I installed the software last week.", "The technician is coming this afternoon.", "It prints in color."], answer: 1,
+    th: "ทำไมเครื่องพิมพ์ใหม่ยังไม่ได้ติดตั้ง? → (A) ผมติดตั้งซอฟต์แวร์เมื่อสัปดาห์ที่แล้ว (B) ช่างจะมาบ่ายนี้ (C) มันพิมพ์สีได้",
+    explain: "คำตอบของ Why ไม่จำเป็นต้องขึ้นต้นด้วย Because — การบอกสถานการณ์ (ยังรอช่างอยู่ ช่างจะมาบ่ายนี้) ก็ตอบได้",
+    why: ["กับดักคำซ้ำ: installed ซ้ำกับคำถาม แต่พูดถึงซอฟต์แวร์ ไม่ใช่เครื่องพิมพ์",
+          "ถูกต้อง: อธิบายโดยอ้อมว่ายังรอช่างอยู่",
+          "กับดักคำเกี่ยวข้อง: prints เกี่ยวกับ printer แต่บอกคุณสมบัติ ไม่ใช่เหตุผล"] },
+  { id: "l2-13", cat: "l2", level: 2, hideChoices: true,
+    audio: [{ who: "W", text: "Where can I find the updated sales figures?" }],
+    q: "Where can I find the updated sales figures?",
+    choices: ["Kevin is presenting them at noon.", "They went up by ten percent.", "There's a sale this weekend."], answer: 0,
+    th: "ฉันจะหาตัวเลขยอดขายล่าสุดได้ที่ไหน? → (A) เควินจะนำเสนอตอนเที่ยง (B) มันเพิ่มขึ้นสิบเปอร์เซ็นต์ (C) มีลดราคาสุดสัปดาห์นี้",
+    explain: "คำถาม Where ไม่จำเป็นต้องตอบเป็นสถานที่เสมอ การบอกว่า 'ใคร' มีข้อมูลเป็นคำตอบอ้อมที่พบบ่อยในข้อสอบจริง",
+    why: ["ถูกต้อง: ชี้ว่าจะได้ข้อมูลจากเควิน (คำตอบอ้อม)",
+          "บอกเนื้อหาของตัวเลข ไม่ได้บอกว่าหาได้ที่ไหน",
+          "กับดักเสียงคล้าย: sales → sale ความหมายไม่เกี่ยว"] },
+  { id: "l2-14", cat: "l2", level: 2, hideChoices: true,
+    audio: [{ who: "M", text: "Isn't the quarterly meeting scheduled for Thursday?" }],
+    q: "Isn't the quarterly meeting scheduled for Thursday?",
+    choices: ["It was moved to Friday.", "Every three months.", "In the main conference room."], answer: 0,
+    th: "การประชุมรายไตรมาสกำหนดไว้วันพฤหัสไม่ใช่หรือ? → (A) มันถูกเลื่อนไปวันศุกร์ (B) ทุกสามเดือน (C) ในห้องประชุมใหญ่",
+    explain: "คำถามปฏิเสธ (Isn't...?) ถามเพื่อยืนยันข้อมูล คำตอบที่ดีคือยืนยันหรือแก้ไขข้อมูลนั้น โดยไม่จำเป็นต้องมี Yes/No",
+    why: ["ถูกต้อง: แก้ข้อมูลว่าเลื่อนไปวันศุกร์แล้ว",
+          "กับดักความหมาย: quarterly = ทุกสามเดือน แต่ไม่ได้ตอบเรื่องวัน",
+          "บอกสถานที่ (ตอบคำถาม Where)"] },
+  { id: "l2-15", cat: "l2", level: 2, hideChoices: true,
+    audio: [{ who: "W", text: "I can't find the client's contact information." }],
+    q: "I can't find the client's contact information.",
+    choices: ["It should be in the shared folder.", "She contacted me yesterday.", "Yes, at the information desk."], answer: 0,
+    th: "ฉันหาข้อมูลติดต่อของลูกค้าไม่เจอ → (A) น่าจะอยู่ในโฟลเดอร์ที่แชร์ไว้ (B) เธอติดต่อผมเมื่อวาน (C) ใช่ ที่โต๊ะประชาสัมพันธ์",
+    explain: "โจทย์เป็นประโยคบอกเล่าที่แจ้งปัญหา (Statement) คำตอบที่เหมาะคือเสนอทางแก้หรือให้ข้อมูลที่ช่วยได้",
+    why: ["ถูกต้อง: บอกที่ที่น่าจะหาเจอ",
+          "กับดักรากคำ: contacted มาจาก contact แต่ไม่ช่วยแก้ปัญหา",
+          "กับดักคำซ้ำ: information ซ้ำกับโจทย์ และ Yes ไม่เข้ากับประโยคแจ้งปัญหา"] },
+
+  // ---------- Listening Part 3: Conversations ----------
+  { id: "l3-01", cat: "l3",
+    audio: [
+      { who: "W", text: "Hi, I'm calling about the printer I ordered last week. It was supposed to arrive on Monday, but it still hasn't come." },
+      { who: "M", text: "I'm sorry about that. Let me check your order. It looks like it was sent to your old office address." },
+      { who: "W", text: "Oh, we moved last month. Could you send it to our new location instead?" },
+    ],
+    q: "Why is the woman calling?",
+    choices: ["To cancel an order", "To report a delivery that has not arrived", "To ask about a price", "To change a meeting time"], answer: 1,
+    th: "W: สวัสดีค่ะ โทรมาเรื่องเครื่องพิมพ์ที่สั่งไว้สัปดาห์ที่แล้ว ควรมาถึงวันจันทร์แต่ยังไม่มา / M: ขออภัยครับ ขอตรวจสอบคำสั่งซื้อ… ดูเหมือนจะส่งไปที่อยู่สำนักงานเก่า / W: อ๋อ เราย้ายเมื่อเดือนที่แล้ว ช่วยส่งไปที่ใหม่แทนได้ไหมคะ",
+    explain: "คำถาม 'Why is ... calling?' มักตอบได้จากประโยคแรก ๆ ของผู้พูด: \"It was supposed to arrive on Monday, but it still hasn't come.\" = ของยังไม่มาส่ง",
+    why: ["เธอไม่ได้ยกเลิก แต่ขอให้ส่งไปที่อยู่ใหม่",
+          "ถูกต้อง: แจ้งว่าสินค้าที่สั่งยังไม่มาถึง",
+          "ไม่มีการพูดถึงราคาเลย",
+          "ไม่มีการพูดถึงการประชุม"] },
+  { id: "l3-02", cat: "l3",
+    audio: [
+      { who: "M", text: "Jessica, are you coming to the client dinner on Friday?" },
+      { who: "W", text: "I'd like to, but I have to finish the budget report by Saturday morning." },
+      { who: "M", text: "Why don't you ask Daniel to help you? He's done that report before." },
+    ],
+    q: "What does the man suggest?",
+    choices: ["Postponing the dinner", "Asking a coworker for help", "Submitting the report late", "Calling the client"], answer: 1,
+    th: "M: เจสสิก้า จะไปงานเลี้ยงลูกค้าวันศุกร์ไหม / W: อยากไปนะ แต่ต้องทำรายงานงบประมาณให้เสร็จภายในเช้าวันเสาร์ / M: ทำไมไม่ลองขอให้แดเนียลช่วยล่ะ เขาเคยทำรายงานนั้นมาก่อน",
+    explain: "คำถาม 'What does the man suggest?' ให้ฟังวลีแนะนำ เช่น Why don't you...? / You should... / How about...? → \"Why don't you ask Daniel to help you?\"",
+    why: ["ไม่มีใครเสนอให้เลื่อนงานเลี้ยง",
+          "ถูกต้อง: แนะนำให้ขอให้ Daniel (เพื่อนร่วมงาน) ช่วย — ข้อสอบมักเปลี่ยนคำ (paraphrase) จากชื่อคนเป็น a coworker",
+          "ไม่มีการเสนอให้ส่งรายงานช้า",
+          "ไม่มีการพูดถึงการโทรหาลูกค้า"] },
+  { id: "l3-03", cat: "l3",
+    audio: [
+      { who: "W", text: "Welcome to Greenfield Hotel. How can I help you?" },
+      { who: "M", text: "Hi, I have a reservation under the name Carter. I know check-in is at three, but is there any chance I could check in early?" },
+      { who: "W", text: "Your room is ready, so that's no problem. Here's your key card. Breakfast is served from six to ten on the first floor." },
+    ],
+    q: "Where most likely are the speakers?",
+    choices: ["At a restaurant", "At an airport", "At a hotel front desk", "At a travel agency"], answer: 2,
+    th: "W: ยินดีต้อนรับสู่โรงแรมกรีนฟิลด์ มีอะไรให้ช่วยคะ / M: ผมจองไว้ในชื่อคาร์เตอร์ รู้ว่าเช็กอินบ่ายสาม แต่ขอเช็กอินก่อนได้ไหม / W: ห้องพร้อมแล้ว ไม่มีปัญหาค่ะ นี่คีย์การ์ด อาหารเช้าเสิร์ฟหกโมงถึงสิบโมงที่ชั้นหนึ่ง",
+    explain: "คำถามสถานที่ ให้จับคำใบ้หลายคำ: Hotel, reservation, check in, key card → พูดคุยที่เคาน์เตอร์ต้อนรับของโรงแรม",
+    why: ["มีคำว่า Breakfast แต่เป็นข้อมูลเสริม ไม่ใช่สถานที่ที่คุยกัน",
+          "check-in ใช้ที่สนามบินได้ แต่ key card และ Hotel ชี้ว่าเป็นโรงแรม",
+          "ถูกต้อง: มีทั้ง Hotel, reservation, check in, key card",
+          "บริษัททัวร์ไม่ให้คีย์การ์ดห้องพัก"] },
+  { id: "l3-04", cat: "l3",
+    audio: [
+      { who: "M", text: "The projector in conference room B isn't working again. The sales team has a presentation there at two." },
+      { who: "W", text: "I'll call the maintenance department right away. In the meantime, you could use room D. It's free all afternoon." },
+      { who: "M", text: "Good idea. I'll let the team know." },
+    ],
+    q: "What will the man probably do next?",
+    choices: ["Repair the projector", "Tell his team about the room change", "Cancel the presentation", "Call the maintenance department"], answer: 1,
+    th: "M: โปรเจกเตอร์ห้องประชุม B เสียอีกแล้ว ทีมขายมีพรีเซนต์ที่นั่นตอนบ่ายสอง / W: เดี๋ยวฉันโทรหาฝ่ายซ่อมบำรุงเลย ระหว่างนี้ใช้ห้อง D ได้นะ ว่างทั้งบ่าย / M: ดีเลย เดี๋ยวผมแจ้งทีม",
+    explain: "คำถาม 'do next' มักตอบได้จากประโยคท้าย ๆ: \"I'll let the team know.\" = จะแจ้งทีมเรื่องย้ายไปห้อง D",
+    why: ["ผู้ชายไม่ได้บอกว่าจะซ่อมเอง",
+          "ถูกต้อง: I'll let the team know (แจ้งทีมเรื่องเปลี่ยนห้อง)",
+          "ไม่ได้ยกเลิก แต่ย้ายไปใช้ห้อง D",
+          "กับดัก: ผู้หญิงเป็นคนบอกว่าจะโทรหาฝ่ายซ่อมบำรุง ไม่ใช่ผู้ชาย"] },
+  { id: "l3-05", cat: "l3",
+    audio: [
+      { who: "W", text: "Have you seen the sales figures for the third quarter?" },
+      { who: "M", text: "Yes, they're up fifteen percent compared to last year, mainly because of our new online store." },
+      { who: "W", text: "That's great news. Let's highlight that at the board meeting next week." },
+    ],
+    q: "According to the man, what caused the increase in sales?",
+    choices: ["A new online store", "Lower prices", "A television advertisement", "A new branch office"], answer: 0,
+    th: "W: เห็นยอดขายไตรมาสสามหรือยัง / M: เห็นแล้ว เพิ่มขึ้น 15% เทียบกับปีที่แล้ว ส่วนใหญ่เพราะร้านค้าออนไลน์ใหม่ / W: ข่าวดีมาก เอาไปเน้นในที่ประชุมบอร์ดสัปดาห์หน้ากัน",
+    explain: "ฟังคำบอกเหตุผล mainly because of ... → \"because of our new online store\"",
+    why: ["ถูกต้อง: mainly because of our new online store",
+          "ไม่มีการพูดถึงการลดราคา",
+          "ไม่มีการพูดถึงโฆษณาทางทีวี",
+          "กับดัก: ร้าน 'ใหม่' เป็นร้านออนไลน์ ไม่ใช่สาขาใหม่"] },
+
+  // ---------- Listening Part 3 ระดับสอบจริง: 1 บทสนทนา 3 คำถาม (บทพูดอยู่ใน CONVERSATIONS) ----------
+  { id: "l3-11", cat: "l3", level: 2, convo: "chairs",
+    q: "Who most likely is the woman?",
+    choices: ["A supplier", "An accounting department employee", "A furniture designer", "A delivery driver"], answer: 1,
+    explain: "ผู้หญิงแนะนำตัวตั้งแต่ประโยคแรก: \"it's Elena from accounting\" และพูดว่า Our department ordered... → เป็นพนักงานฝ่ายบัญชี",
+    why: ["ผู้ชายต่างหากที่ติดต่อกับ supplier ผู้หญิงเป็นฝ่ายสั่งของ",
+          "ถูกต้อง: Elena from accounting",
+          "ไม่มีการพูดถึงการออกแบบเฟอร์นิเจอร์",
+          "เธอเป็นคนรอของ ไม่ใช่คนส่งของ"] },
+  { id: "l3-12", cat: "l3", level: 2, convo: "chairs",
+    q: "What problem does the man mention?",
+    choices: ["An item is no longer in stock.", "A price has increased.", "An order was sent to the wrong address.", "An invoice contains an error."], answer: 0,
+    explain: "ผู้ชายพูดว่า \"the supplier ran out of the model you chose\" — ข้อสอบเปลี่ยนคำ (paraphrase) ran out of เป็น no longer in stock",
+    why: ["ถูกต้อง: ran out of = ของหมด = no longer in stock",
+          "กับดัก: บทสนทนาบอกว่า at the same price ราคาไม่ได้ขึ้น",
+          "ไม่มีการพูดถึงการส่งผิดที่อยู่ ปัญหาคือของหมด",
+          "ไม่มีการพูดถึงใบแจ้งหนี้"] },
+  { id: "l3-13", cat: "l3", level: 2, convo: "chairs",
+    q: "What will the man do this afternoon?",
+    choices: ["Visit a store", "Send an invoice", "Confirm an order", "Adjust some chairs"], answer: 2,
+    explain: "ประโยคท้าย: \"I'll confirm the order with them this afternoon\" — คำถาม 'do next / this afternoon' มักอยู่ช่วงท้ายบทสนทนา",
+    why: ["ไม่มีการพูดถึงการไปร้าน",
+          "ไม่มีการพูดถึงใบแจ้งหนี้",
+          "ถูกต้อง: I'll confirm the order ... this afternoon",
+          "กับดักคำ: adjustable (ปรับได้) เป็นคุณสมบัติเก้าอี้ ไม่ใช่สิ่งที่เขาจะทำ"] },
+
+  { id: "l3-14", cat: "l3", level: 2, convo: "launch",
+    q: "What are the speakers mainly discussing?",
+    choices: ["Hiring a marketing firm", "Planning a product launch event", "Booking hotel rooms for clients", "Designing a new brochure"], answer: 1,
+    explain: "คำถามหัวข้อหลัก (main topic) ตอบได้จากประโยคแรก: \"We need to finalize the location for next month's product launch\"",
+    why: ["พูดถึง marketing materials แต่ไม่ได้จะจ้างบริษัทการตลาด",
+          "ถูกต้อง: หาสถานที่จัดงานเปิดตัวสินค้า",
+          "กับดัก: พูดถึงโรงแรม แต่จองห้องจัดงาน (ballroom) ไม่ใช่ห้องพักลูกค้า",
+          "โบรชัวร์เป็นรายละเอียดย่อย ไม่ใช่หัวข้อหลัก"] },
+  { id: "l3-15", cat: "l3", level: 2, convo: "launch",
+    q: "What does Sarah say about the Harbor View Hotel?",
+    choices: ["It is too small.", "It is unavailable on a certain date.", "It is too expensive.", "It is far from the office."], answer: 1,
+    explain: "บทสนทนา 3 คนต้องจับให้ได้ว่าใครพูด: Sarah (ผู้หญิงคนแรก) พูดว่า \"it's already booked on the fourteenth\" = ไม่ว่างวันนั้น",
+    why: ["กับดัก: เธอบอกว่า The ballroom is large enough (ใหญ่พอ)",
+          "ถูกต้อง: already booked on the fourteenth",
+          "ไม่มีการพูดถึงราคา",
+          "ไม่มีการพูดถึงระยะทาง"] },
+  { id: "l3-16", cat: "l3", level: 2, convo: "launch",
+    q: "What does the man ask Priya to do?",
+    choices: ["Contact a printing company", "Visit a hotel", "Reschedule a meeting", "Prepare a presentation"], answer: 0,
+    explain: "ผู้ชายพูดว่า \"Priya, could you check with the printing company...\" — check with = ติดต่อสอบถาม",
+    why: ["ถูกต้อง: check with the printing company",
+          "Sarah เป็นคนไปดูโรงแรมมาแล้ว ไม่ใช่สิ่งที่ขอให้ Priya ทำ",
+          "Priya เสนอให้เลื่อนงานเปิดตัว ไม่ใช่การประชุม และเป็นข้อเสนอของเธอเอง",
+          "ไม่มีการพูดถึงการเตรียมพรีเซนเทชัน"] },
+
+  { id: "l3-17", cat: "l3", level: 2, convo: "rooms",
+    q: "Why is the man calling?",
+    choices: ["To reserve a space for an event", "To cancel a booking", "To ask for directions", "To order some equipment"], answer: 0,
+    explain: "ประโยคแรก: \"I'd like to rent a room at your conference center for a training workshop\" → จองสถานที่จัดงาน",
+    why: ["ถูกต้อง: rent a room = reserve a space",
+          "เป็นการจองใหม่ ไม่ใช่การยกเลิก",
+          "ไม่มีการถามเส้นทาง",
+          "กับดัก: เขาถามเรื่อง projector แต่ห้องมีให้อยู่แล้ว ไม่ได้สั่งซื้ออุปกรณ์"] },
+  { id: "l3-18", cat: "l3", level: 2, convo: "rooms",
+    q: "Look at the graphic. How much will the man most likely pay per day?",
+    choices: ["$150", "$250", "$400", "$700"], answer: 1,
+    explain: "คำถามแบบตาราง: ต้องเอาข้อมูลจากเสียง (About thirty-five employees) มาจับกับตาราง → ห้องที่เล็กที่สุดที่จุได้ 35 คนคือ Garden Room (40 คน) ราคา $250",
+    why: ["Lake Room จุได้แค่ 20 คน ไม่พอสำหรับ 35 คน",
+          "ถูกต้อง: Garden Room จุ 40 คน พอสำหรับ 35 คนและถูกที่สุด",
+          "Summit Room ใหญ่เกินความจำเป็นและแพงกว่า",
+          "Grand Hall ใหญ่เกินความจำเป็นมาก"] },
+  { id: "l3-19", cat: "l3", level: 2, convo: "rooms",
+    q: "What does the woman say she will do?",
+    choices: ["Lower the price", "Send a form by e-mail", "Set up a projector", "Call back on Friday"], answer: 1,
+    explain: "ผู้หญิงพูดว่า \"I'll send you a booking form by e-mail\"",
+    why: ["ไม่มีการพูดถึงการลดราคา",
+          "ถูกต้อง: send you a booking form by e-mail",
+          "projector มีให้ในห้องอยู่แล้ว เธอไม่ได้บอกว่าจะติดตั้ง",
+          "กับดัก: Friday คือกำหนดที่ผู้ชายต้องส่งแบบฟอร์มกลับ ไม่ใช่วันที่เธอจะโทรกลับ"] },
+
+  { id: "l3-20", cat: "l3", level: 2, convo: "hiring",
+    q: "What position are the speakers discussing?",
+    choices: ["Video producer", "Graphic designer", "Website developer", "Marketing manager"], answer: 1,
+    explain: "ประโยคแรก: \"the applications for the graphic designer position\"",
+    why: ["กับดัก: video editing เป็นทักษะที่ตำแหน่งนี้ต้องการ ไม่ใช่ชื่อตำแหน่ง",
+          "ถูกต้อง: graphic designer position",
+          "กับดัก: design websites คือที่ที่จะลงประกาศงาน",
+          "ไม่มีการพูดถึงตำแหน่งนี้"] },
+  { id: "l3-21", cat: "l3", level: 2, convo: "hiring",
+    q: "Why does the woman say, \"the deadline for applications was extended until next Monday\"?",
+    choices: ["To complain about a delay", "To suggest that more qualified people may still apply", "To ask for help with a task", "To correct a mistake in an advertisement"], answer: 1,
+    explain: "คำถามความหมายแฝง (implied meaning) ต้องดูบริบท: ผู้ชายเพิ่งบอกว่าผู้สมัครส่วนใหญ่ขาดทักษะ ผู้หญิงจึงบอกว่ายังมีเวลารับสมัครอีก แปลว่าอาจมีผู้สมัครที่เหมาะสมกว่าส่งมา ผู้ชายตอบรับว่า Then I'll wait",
+    why: ["น้ำเสียงไม่ได้บ่น และการขยายเวลาเป็นเรื่องดีในบริบทนี้",
+          "ถูกต้อง: ยังมีเวลาให้คนที่มีคุณสมบัติตรงกว่าสมัครเข้ามา",
+          "เธอไม่ได้ขอความช่วยเหลือ",
+          "ไม่มีการพูดถึงความผิดพลาดในประกาศ"] },
+  { id: "l3-22", cat: "l3", level: 2, convo: "hiring",
+    q: "What does the man say he will do?",
+    choices: ["Interview candidates today", "Advertise the job on more websites", "Extend a deadline", "Take a video editing course"], answer: 1,
+    explain: "ประโยคท้าย: \"I'll also post the job ad on a few design websites to reach more people\" — post the job ad = advertise the job",
+    why: ["เขาบอกว่าจะรอก่อนนัดสัมภาษณ์ (I'll wait before scheduling any interviews)",
+          "ถูกต้อง: post the job ad on a few design websites",
+          "กำหนดส่งถูกขยายไปแล้ว ไม่ใช่สิ่งที่เขาจะทำ",
+          "video editing เป็นทักษะที่ผู้สมัครต้องมี ไม่ใช่สิ่งที่เขาจะไปเรียน"] },
+];
+
+/* บทสนทนาที่ใช้ร่วมกันหลายข้อ (Part 3 แบบ 3 คำถาม) — โจทย์อ้างด้วย convo: "<key>"
+   audio   : บทพูด (who: M, W = ผู้พูดหลัก / M2, W2 = ผู้พูดคนที่สามในบทสนทนา 3 คน)
+   th      : คำแปลบทสนทนา
+   graphic : (ไม่บังคับ) ตาราง HTML ที่แสดงประกอบ สำหรับคำถาม "Look at the graphic"
+   ข้อที่ใช้ convo เดียวกันจะถูกจัดให้อยู่ติดกันและเรียงตามลำดับในคลังเสมอ              */
+const CONVERSATIONS = {
+  chairs: {
+    audio: [
+      { who: "W", text: "Hi Marcus, it's Elena from accounting. Our department ordered new office chairs two weeks ago, but they still haven't been delivered." },
+      { who: "M", text: "Let me look into that. Hmm, it says here the supplier ran out of the model you chose. They sent you an e-mail offering a similar model at the same price." },
+      { who: "W", text: "Oh, I must have missed that e-mail. As long as the chairs are adjustable, the similar model is fine." },
+      { who: "M", text: "Great. I'll confirm the order with them this afternoon, and the chairs should arrive by Thursday." },
+    ],
+    th: "W: สวัสดีมาร์คัส เอเลน่าจากฝ่ายบัญชีนะ แผนกเราสั่งเก้าอี้สำนักงานใหม่ไปสองสัปดาห์แล้วแต่ยังไม่มาส่ง / M: เดี๋ยวผมตรวจสอบให้ … ที่นี่บอกว่าซัพพลายเออร์ไม่มีรุ่นที่คุณเลือกแล้ว เขาส่งอีเมลเสนอรุ่นใกล้เคียงในราคาเดิม / W: อ๋อ สงสัยฉันพลาดอีเมลนั้นไป ขอแค่เก้าอี้ปรับระดับได้ รุ่นใกล้เคียงก็ได้ / M: ดีครับ ผมจะยืนยันคำสั่งซื้อกับเขาบ่ายนี้ เก้าอี้น่าจะมาถึงภายในวันพฤหัส",
+  },
+  launch: {
+    audio: [
+      { who: "M", text: "Thanks for meeting with me, Sarah and Priya. We need to finalize the location for next month's product launch." },
+      { who: "W", text: "I visited the Harbor View Hotel yesterday. The ballroom is large enough, but it's already booked on the fourteenth." },
+      { who: "W2", text: "What about moving the launch to the following week? Our marketing materials won't be ready until the twelfth anyway." },
+      { who: "M", text: "That might work. Priya, could you check with the printing company to see if they can deliver the brochures earlier, just in case?" },
+    ],
+    th: "M: ขอบคุณซาร่าห์กับพรียาที่มาประชุม เราต้องสรุปสถานที่จัดงานเปิดตัวสินค้าเดือนหน้า / W (Sarah): ฉันไปดูโรงแรมฮาร์เบอร์วิวมาเมื่อวาน ห้องบอลรูมใหญ่พอ แต่วันที่สิบสี่ถูกจองแล้ว / W2 (Priya): ถ้าเลื่อนงานไปสัปดาห์ถัดไปล่ะ ยังไงสื่อการตลาดของเราก็ยังไม่เสร็จจนถึงวันที่สิบสองอยู่แล้ว / M: น่าจะได้ พรียา ช่วยสอบถามโรงพิมพ์หน่อยว่าส่งโบรชัวร์เร็วขึ้นได้ไหม เผื่อไว้ก่อน",
+  },
+  rooms: {
+    audio: [
+      { who: "M", text: "Hello, I'd like to rent a room at your conference center for a training workshop on May tenth." },
+      { who: "W", text: "Certainly. How many people are you expecting?" },
+      { who: "M", text: "About thirty-five employees will attend. We'll also need a projector." },
+      { who: "W", text: "All of our rooms include a projector at no extra charge. I'll send you a booking form by e-mail. Please return it with a deposit by Friday to hold the room." },
+    ],
+    th: "M: สวัสดีครับ ผมอยากเช่าห้องที่ศูนย์ประชุมของคุณเพื่อจัดเวิร์กช็อปอบรมวันที่ 10 พฤษภาคม / W: ได้ค่ะ คาดว่าจะมีกี่ท่านคะ / M: พนักงานประมาณสามสิบห้าคน และต้องใช้โปรเจกเตอร์ด้วย / W: ทุกห้องมีโปรเจกเตอร์ให้โดยไม่คิดเพิ่มค่ะ เดี๋ยวจะส่งแบบฟอร์มจองทางอีเมล กรุณาส่งกลับพร้อมเงินมัดจำภายในวันศุกร์เพื่อกันห้องไว้",
+    graphic: `<table>
+      <caption>Lakeside Conference Center — Room Rates</caption>
+      <tr><th>Room</th><th>Capacity</th><th>Price per day</th></tr>
+      <tr><td>Lake Room</td><td>20</td><td>$150</td></tr>
+      <tr><td>Garden Room</td><td>40</td><td>$250</td></tr>
+      <tr><td>Summit Room</td><td>80</td><td>$400</td></tr>
+      <tr><td>Grand Hall</td><td>150</td><td>$700</td></tr>
+    </table>`,
+  },
+  hiring: {
+    audio: [
+      { who: "W", text: "Daniel, have you finished reviewing the applications for the graphic designer position?" },
+      { who: "M", text: "Almost. There are a few strong candidates, but most of them don't have experience with video editing, which the job requires." },
+      { who: "W", text: "Well, the deadline for applications was extended until next Monday." },
+      { who: "M", text: "Oh, good. Then I'll wait before scheduling any interviews. I'll also post the job ad on a few design websites to reach more people." },
+    ],
+    th: "W: แดเนียล ตรวจใบสมัครตำแหน่งกราฟิกดีไซเนอร์เสร็จหรือยัง / M: เกือบแล้ว มีผู้สมัครเก่ง ๆ อยู่บ้าง แต่ส่วนใหญ่ไม่มีประสบการณ์ตัดต่อวิดีโอ ซึ่งงานนี้ต้องใช้ / W: อืม กำหนดรับสมัครถูกขยายไปถึงวันจันทร์หน้านะ / M: อ้อ ดีเลย งั้นผมจะรอก่อนค่อยนัดสัมภาษณ์ และจะลงประกาศงานในเว็บไซต์ด้านดีไซน์อีกสองสามแห่งเพื่อให้เข้าถึงคนมากขึ้น",
+  },
+};
+
+// คำศัพท์ธุรกิจ: { w: คำ, pos: ชนิดคำ, th: ความหมาย, ex: ตัวอย่างประโยค }
+const VOCAB = [
+  { w: "invoice", pos: "n.", th: "ใบแจ้งหนี้", ex: "Please pay the invoice within 30 days." },
+  { w: "deadline", pos: "n.", th: "กำหนดส่ง", ex: "The deadline for the proposal is Friday." },
+  { w: "revenue", pos: "n.", th: "รายได้", ex: "Annual revenue rose by 12 percent." },
+  { w: "merger", pos: "n.", th: "การควบรวมกิจการ", ex: "The merger was approved by regulators." },
+  { w: "reimbursement", pos: "n.", th: "การเบิกเงินคืน", ex: "Submit receipts for travel reimbursement." },
+  { w: "inventory", pos: "n.", th: "สินค้าคงคลัง", ex: "We check our inventory every month." },
+  { w: "quota", pos: "n.", th: "เป้า/โควตา", ex: "She exceeded her sales quota." },
+  { w: "warranty", pos: "n.", th: "การรับประกันสินค้า", ex: "The laptop comes with a two-year warranty." },
+  { w: "agenda", pos: "n.", th: "วาระการประชุม", ex: "The first item on the agenda is the budget." },
+  { w: "subsidiary", pos: "n.", th: "บริษัทลูก", ex: "The firm opened a subsidiary in Vietnam." },
+  { w: "attendance", pos: "n.", th: "การเข้าร่วม/จำนวนผู้เข้าร่วม", ex: "Attendance at the seminar is mandatory." },
+  { w: "negotiate", pos: "v.", th: "เจรจาต่อรอง", ex: "We negotiated a better price with the supplier." },
+  { w: "postpone", pos: "v.", th: "เลื่อนออกไป", ex: "The launch was postponed until May." },
+  { w: "implement", pos: "v.", th: "นำไปใช้/ดำเนินการ", ex: "The new policy will be implemented next month." },
+  { w: "comply (with)", pos: "v.", th: "ปฏิบัติตาม", ex: "All staff must comply with safety rules." },
+  { w: "allocate", pos: "v.", th: "จัดสรร", ex: "Funds were allocated to the research team." },
+  { w: "renovate", pos: "v.", th: "ปรับปรุง (อาคาร)", ex: "The lobby is being renovated." },
+  { w: "eligible", pos: "adj.", th: "มีสิทธิ์/มีคุณสมบัติ", ex: "Full-time staff are eligible for bonuses." },
+  { w: "mandatory", pos: "adj.", th: "บังคับ", ex: "Safety training is mandatory for new hires." },
+  { w: "tentative", pos: "adj.", th: "ชั่วคราว/ยังไม่แน่นอน", ex: "The schedule is tentative and may change." },
+];
+
+/* =====================================================================
+   2) ตรวจคลังโจทย์อัตโนมัติ — ถ้าเพิ่มโจทย์ผิดรูปแบบ จะแจ้งใน Console (F12)
+   ===================================================================== */
+(function validateBank() {
+  const ids = new Set();
+  QUESTIONS.forEach(q => {
+    const tag = `โจทย์ ${q.id}:`;
+    if (q.convo) {   // ดึงบทพูด/คำแปล/ตารางจาก CONVERSATIONS มาใส่ในโจทย์
+      const c = CONVERSATIONS[q.convo];
+      console.assert(c, tag, `ไม่พบ convo "${q.convo}" ใน CONVERSATIONS`);
+      if (c) Object.assign(q, { audio: c.audio, th: c.th, graphic: c.graphic });
+    }
+    console.assert(!ids.has(q.id), tag, "id ซ้ำ"); ids.add(q.id);
+    console.assert(q.cat in CATEGORIES, tag, "cat ไม่มีใน CATEGORIES");
+    if (q.audio) console.assert(q.audio.length && q.audio.every(l => l.who && l.text), tag, "audio ต้องเป็น [{who, text}]");
+    else console.assert(q.q.includes("-------"), tag, "ประโยคไม่มีช่องว่าง -------");
+    console.assert(q.choices.length >= 3 && q.choices.length <= 4, tag, "ต้องมี 3–4 ตัวเลือก");
+    console.assert(q.why.length === q.choices.length, tag, "why ต้องมีจำนวนเท่ากับ choices");
+    console.assert(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.choices.length, tag, "answer อยู่นอกช่วงตัวเลือก");
+  });
+})();
+
+/* =====================================================================
+   3) บันทึกข้อมูล (localStorage)
+   ===================================================================== */
+const STORE_KEY = "toeic-part5-v1";
+function loadStore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (s && Array.isArray(s.history) && s.wrong) return s;
+  } catch (e) { /* ข้อมูลเสีย → เริ่มใหม่ */ }
+  return { history: [], wrong: {} };   // wrong: { questionId: จำนวนครั้งที่ผิด }
+}
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); }
+  catch (e) { console.warn("บันทึกไม่สำเร็จ (โหมดส่วนตัว/พื้นที่เต็ม)", e); }
+}
+let store = loadStore();
+
+/* =====================================================================
+   4) แอป
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const LETTERS = ["A", "B", "C", "D"];
+const fmt = sec => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const byId = id => QUESTIONS.find(q => q.id === id);
+const short = cat => (CATEGORIES[cat] || cat).split(" · ")[0];
+const partOf = q => LISTENING_CATS.includes(q.cat) ? "listening" : "reading";
+const PART_NAMES = { reading: "Reading (Part 5)", listening: "Listening" };
+const GROUP_NAMES = { all: "ทุกหมวด", reading: "Reading ทั้งหมด", listening: "Listening ทั้งหมด" };
+const blankHTML = (q, word) => q.q.replace("-------", `<span class="blank">${word ?? "&nbsp;"}</span>`);
+// ข้อความหลักของโจทย์ (Part 5 = ประโยคเติมคำ, Listening = คำถาม)
+const stem = (q, word) => q.audio ? q.q : blankHTML(q, word);
+
+const settings = { cat: "all", level: "all", count: 10, limit: 0, rate: 1 };   // limit = วินาทีต่อข้อ (0 = ไม่จำกัด)
+const levelOf = q => q.level || 1;   // 1 = พื้นฐาน, 2 = ระดับสอบจริง
+
+// สุ่มลำดับโดยให้ข้อที่ใช้บทสนทนาเดียวกันอยู่ติดกันตามลำดับเดิม แล้วตัดให้ไม่เกิน count (0 = ทั้งหมด)
+function buildList(pool, count) {
+  pool = pool.slice().sort((a, b) => QUESTIONS.indexOf(a) - QUESTIONS.indexOf(b));   // คงลำดับข้อในชุดบทสนทนา
+  const units = Object.values(pool.reduce((m, q) => ((m[q.convo || q.id] ||= []).push(q), m), {}));
+  const out = [];
+  for (const u of shuffle(units)) {
+    if (count && out.length && out.length + u.length > count) continue;   // ชุด 3 ข้อที่ล้น ข้ามไปหาชุดที่เล็กกว่า
+    out.push(...u);
+    if (count && out.length >= count) break;
+  }
+  return out;
+}
+let quiz = null, timerId = null;
+
+function show(screen) {
+  document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== screen);
+  const navKey = screen === "quiz" || screen === "result" ? "home" : screen;
+  document.querySelectorAll("[data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === navKey ? "page" : "false"));
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
+  if (quiz && !quiz.done && !confirm("ออกจากการทำข้อสอบ? ความคืบหน้าข้อนี้จะไม่ถูกบันทึก")) return;
+  stopTimer(); stopAudio(); quiz = null;
+  ({ home: renderHome, vocab: renderVocab, stats: renderStats })[b.dataset.nav]();
+}));
+
+/* ---------- เสียง (Web Speech API) ---------- */
+const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+if (canSpeak) speechSynthesis.getVoices();   // บางเบราว์เซอร์โหลดรายชื่อเสียงแบบ async ต้องเรียกไว้ก่อน
+
+// บทพูดทั้งหมดที่จะอ่าน — Part 2 ต่อท้ายด้วยตัวเลือก A/B/C แบบเสียง
+const audioLines = q => q.hideChoices
+  ? [...q.audio, ...q.choices.map((c, i) => ({ who: "N", text: `${LETTERS[i]}. ${c}` }))]
+  : q.audio;
+
+function speak(lines, onDone) {
+  speechSynthesis.cancel();
+  const voices = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+  const us = voices.filter(v => /en[-_]US/i.test(v.lang));
+  const pool = us.length >= 2 ? us : voices;
+  const slot = { M: 0, W: 1, N: 2, M2: 3, W2: 3 };   // ถ้าเครื่องมีหลายเสียง แต่ละผู้พูดจะได้คนละเสียง
+  const pitch = { M: 0.85, W: 1.15, M2: 1, W2: 1.35 };
+  lines.forEach((l, k) => {
+    const u = new SpeechSynthesisUtterance(l.text);
+    u.lang = "en-US";
+    if (pool.length) u.voice = pool[(slot[l.who] ?? 0) % pool.length];
+    u.pitch = pitch[l.who] ?? 1;
+    u.rate = settings.rate;
+    if (k === lines.length - 1) { u.onend = onDone; u.onerror = onDone; }
+    speechSynthesis.speak(u);
+  });
+}
+function stopAudio() { if (canSpeak) speechSynthesis.cancel(); }
+
+/* ---------- หน้าแรก: ตั้งค่าการฝึก ---------- */
+function renderHome() {
+  const chip = (group, val, label) =>
+    `<button class="chip" data-set="${group}" data-val="${val}" aria-pressed="${settings[group] == val}">${label}</button>`;
+  const catChips = part => Object.keys(CATEGORIES).filter(c => partOf({ cat: c }) === part).map(c => chip("cat", c, short(c))).join("");
+  const h = store.history, last = h[h.length - 1];
+  const wrongCount = Object.keys(store.wrong).filter(byId).length;
+  const nReading = QUESTIONS.filter(q => partOf(q) === "reading").length;
+  $("home").innerHTML = `
+    <h1>ฝึกทำข้อสอบ TOEIC</h1>
+    <p class="sub">เลือกพาร์ท/หมวด จำนวนข้อ และการจับเวลา แล้วเริ่มได้เลย — เฉลยพร้อมคำอธิบายทันทีหลังตอบ</p>
+    <div class="tiles" style="margin-bottom:14px">
+      <div class="tile"><b>${QUESTIONS.length}</b><span>โจทย์ (R ${nReading} · L ${QUESTIONS.length - nReading})</span></div>
+      <div class="tile"><b>${h.length}</b><span>ครั้งที่ฝึก</span></div>
+      <div class="tile"><b>${last ? Math.round(last.score / last.total * 100) + "%" : "–"}</b><span>ครั้งล่าสุด</span></div>
+    </div>
+    <div class="card">
+      <span class="field-label">พาร์ท / หมวดหมู่</span>
+      <div class="chips">${chip("cat", "all", "ทุกหมวด (Reading + Listening)")}</div>
+      <div class="field-sub">Reading · Part 5</div>
+      <div class="chips">${chip("cat", "reading", "Part 5 ทั้งหมด")}${catChips("reading")}</div>
+      <div class="field-sub">Listening · ใช้เสียงอ่านจากเบราว์เซอร์</div>
+      <div class="chips">${chip("cat", "listening", "Listening ทั้งหมด")}${catChips("listening")}</div>
+      <span class="field-label">ระดับความยาก</span>
+      <div class="chips">${chip("level", "all", "ทุกระดับ")}${chip("level", 1, `พื้นฐาน (${QUESTIONS.filter(q => levelOf(q) === 1).length})`)}${chip("level", 2, `ระดับสอบจริง (${QUESTIONS.filter(q => levelOf(q) === 2).length})`)}</div>
+      <span class="field-label">จำนวนข้อ</span>
+      <div class="chips">${chip("count", 5, "5 ข้อ")}${chip("count", 10, "10 ข้อ")}${chip("count", 0, "ทั้งหมด")}</div>
+      <span class="field-label">จับเวลาต่อข้อ</span>
+      <div class="chips">${chip("limit", 0, "ไม่จำกัด (นับเวลาขึ้น)")}${chip("limit", 30, "30 วินาที")}${chip("limit", 20, "20 วินาที (ระดับสอบจริง)")}</div>
+      <p class="muted" style="font-size:.82rem;margin:8px 0 0">ข้อ Listening จะเริ่มนับถอยหลังหลังเสียงเล่นจบครั้งแรก</p>
+    </div>
+    <button class="btn primary block" id="startBtn">เริ่มทำข้อสอบ ▸</button>
+    ${wrongCount ? `<button class="btn block" style="margin-top:10px" id="reviewBtn">ทวนเฉพาะข้อที่เคยตอบผิด (${wrongCount} ข้อ)</button>` : ""}
+    <p class="muted" style="font-size:.85rem;margin-top:14px">เคล็ดลับ: Part 5 ในข้อสอบจริงควรใช้เวลาไม่เกินประมาณ 20–30 วินาทีต่อข้อ · Listening ให้อ่านคำถามก่อนฟัง</p>`;
+  $("home").querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => {
+    settings[b.dataset.set] = isNaN(b.dataset.val) ? b.dataset.val : +b.dataset.val;
+    renderHome();
+  }));
+  $("startBtn").onclick = () => {
+    const { cat: c, level: lv } = settings;
+    const pool = QUESTIONS.filter(q => (c === "all" || c === partOf(q) || c === q.cat) && (lv === "all" || levelOf(q) === lv));
+    startQuiz(buildList(pool, settings.count));
+  };
+  if (wrongCount) $("reviewBtn").onclick = () => startQuiz(buildList(QUESTIONS.filter(q => store.wrong[q.id]), 0));
+  show("home");
+}
+
+/* ---------- โหมดทำข้อสอบ ---------- */
+function startQuiz(list) {
+  if (!list.length) return alert("ไม่มีโจทย์ในหมวดนี้");
+  quiz = { list, i: 0, answers: [], start: Date.now(), qStart: 0, limitStart: 0, picked: null, limit: settings.limit, done: false };
+  renderQuestion();
+  show("quiz");
+}
+
+// ข้อในแบบทดสอบนี้ที่ใช้บทสนทนาเดียวกับ q (ข้อเดี่ยว = [q])
+const groupOf = q => q.convo ? quiz.list.filter(x => x.convo === q.convo) : [q];
+
+function audioCardHTML(q, replay) {
+  const rateChip = r => `<button class="chip" data-rate="${r}" aria-pressed="${settings.rate === r}">${r.toFixed(2).replace(/0$/, "")}x</button>`;
+  const group = groupOf(q);
+  // ข้อสอบจริง Part 3 พิมพ์คำถามทั้ง 3 ข้อให้อ่านก่อนฟัง
+  const preview = group.length > 1 ? `
+    <div class="field-sub">คำถามของบทสนทนานี้ (อ่านก่อนฟัง)</div>
+    <ol class="group-qs en">${group.map(x => `<li${x === q ? ` class="cur"` : ""}>${x.q}</li>`).join("")}</ol>` : "";
+  return `
+    <div class="card">
+      ${preview}
+      ${q.graphic ? `<div class="graphic en">${q.graphic}</div>` : ""}
+      <div class="audio-ctrl">
+        <button class="btn primary" id="playBtn" ${canSpeak ? "" : "disabled"}>${replay ? "↻ ฟังอีกครั้ง" : "▶ เล่นเสียง"}</button>
+        <button class="btn" id="stopBtn" ${canSpeak ? "" : "disabled"}>■ หยุด</button>
+      </div>
+      <div class="audio-row"><span class="muted">ความเร็ว</span>${[0.85, 1, 1.15].map(rateChip).join("")}</div>
+      <button class="btn ghost block" id="trBtn" aria-expanded="false" aria-controls="transcript">แสดง Transcript</button>
+      <div class="transcript en" id="transcript" hidden>
+        ${audioLines(q).map(l => `<p><span class="who">${l.who === "N" ? "" : l.who + ":"}</span>${l.text}</p>`).join("")}
+      </div>
+      ${canSpeak ? "" : `<p class="note">เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง — กดแสดง Transcript เพื่ออ่านแทน</p>`}
+      <p class="lq en" id="sentence">${q.hideChoices ? `<span style="font-family:inherit">ฟังคำถามและตัวเลือก (A)–(C) แล้วเลือกคำตอบที่เหมาะสมที่สุด</span>` : q.q}</p>
+    </div>`;
+}
+
+function renderQuestion() {
+  stopAudio();
+  const q = quiz.list[quiz.i], n = quiz.list.length, listening = !!q.audio;
+  quiz.picked = null; quiz.qStart = Date.now();
+  // ข้อที่ 2–3 ของบทสนทนาเดียวกัน: ฟังไปแล้ว ไม่เล่นซ้ำอัตโนมัติ และเริ่มนับเวลาทันที
+  const sameConvo = listening && q.convo && quiz.i > 0 && quiz.list[quiz.i - 1].convo === q.convo;
+  quiz.limitStart = listening && canSpeak && !sameConvo ? 0 : quiz.qStart;   // Listening: นับถอยหลังหลังฟังจบ
+  $("quiz").innerHTML = `
+    <div class="qbar">
+      <div><b>ข้อ ${quiz.i + 1}</b> <span class="muted">/ ${n}</span> &nbsp;<span class="tag">${short(q.cat)}</span></div>
+      <div class="timers" aria-label="เวลา">
+        <span>รวม <b id="tTotal">00:00</b></span>
+        <span id="tQ"></span>
+      </div>
+    </div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${quiz.i}"><i style="width:${quiz.i / n * 100}%"></i></div>
+    ${listening ? audioCardHTML(q, sameConvo) : `<div class="card"><p class="sentence en" id="sentence">${blankHTML(q)}</p></div>`}
+    <div class="choices" role="group" aria-label="ตัวเลือก">
+      ${q.choices.map((c, i) => `<button class="choice" data-i="${i}"><span class="letter">${LETTERS[i]}</span>
+        <span class="en ctext">${q.hideChoices ? `<span class="hidden-text">(ฟังจากเสียง)</span>` : c}</span></button>`).join("")}
+    </div>
+    <div id="feedback" aria-live="polite"></div>
+    <p class="kbd-hint">คีย์ลัด: กด ${LETTERS.slice(0, q.choices.length).join("/")} หรือ 1–${q.choices.length} เพื่อเลือกคำตอบ · Enter เพื่อไปข้อต่อไป</p>`;
+  $("quiz").querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => pick(+b.dataset.i)));
+  if (listening) wireAudio(q, !sameConvo);
+  startTimer();
+}
+
+function wireAudio(q, autoplay) {
+  const qz = quiz, idx = quiz.i;
+  const armLimit = () => { if (quiz === qz && quiz.i === idx && !quiz.limitStart) quiz.limitStart = Date.now(); };
+  const play = () => { speak(audioLines(q), armLimit); $("playBtn").textContent = "↻ เล่นซ้ำ"; };
+  const toggleTranscript = force => {
+    const tr = $("transcript"), open = force ?? tr.hidden;
+    tr.hidden = !open;
+    $("trBtn").textContent = open ? "ซ่อน Transcript" : "แสดง Transcript";
+    $("trBtn").setAttribute("aria-expanded", open);
+  };
+  quiz.showTranscript = () => toggleTranscript(true);
+  $("trBtn").onclick = () => toggleTranscript();
+  if (!canSpeak) return;
+  $("playBtn").onclick = play;
+  $("stopBtn").onclick = () => { stopAudio(); armLimit(); };
+  $("quiz").querySelectorAll("[data-rate]").forEach(b => b.onclick = () => {
+    settings.rate = +b.dataset.rate;
+    $("quiz").querySelectorAll("[data-rate]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  });
+  if (autoplay) play();   // เล่นอัตโนมัติ (ถ้ามือถือบล็อก ให้กดปุ่มเล่นเสียงเอง)
+}
+
+function startTimer() {
+  stopTimer(); tick();
+  timerId = setInterval(tick, 250);
+}
+function stopTimer() { clearInterval(timerId); timerId = null; }
+function tick() {
+  if (!quiz) return;
+  const now = Date.now(), qSec = Math.floor((now - quiz.qStart) / 1000);
+  $("tTotal").textContent = fmt(Math.floor((now - quiz.start) / 1000));
+  if (quiz.picked !== null) return;                  // ตอบแล้ว หยุดนับเวลาข้อนี้
+  if (quiz.limit && !quiz.limitStart) {
+    $("tQ").innerHTML = `<span class="muted">ฟังให้จบก่อนเริ่มนับ</span>`;
+  } else if (quiz.limit) {
+    const left = Math.max(0, quiz.limit - Math.floor((now - quiz.limitStart) / 1000));
+    $("tQ").innerHTML = `เหลือ <b class="${left <= 5 ? "warn" : ""}">${left} วิ</b>`;
+    if (left === 0) pick(-1);                         // หมดเวลา = ตอบผิด
+  } else {
+    $("tQ").innerHTML = `ข้อนี้ <b>${fmt(qSec)}</b>`;
+  }
+}
+
+function pick(i) {
+  if (quiz.picked !== null) return;
+  const q = quiz.list[quiz.i], ok = i === q.answer;
+  quiz.picked = i;
+  quiz.answers.push({ id: q.id, picked: i, ok, sec: Math.round((Date.now() - quiz.qStart) / 1000) });
+
+  $("quiz").querySelectorAll(".choice").forEach((b, j) => {
+    b.disabled = true;
+    b.querySelector(".ctext").textContent = q.choices[j];   // Part 2: เปิดเผยตัวเลือกหลังตอบ
+    if (j === q.answer) b.classList.add("correct");
+    else if (j === i) b.classList.add("wrong");
+  });
+  $("sentence").innerHTML = stem(q, q.choices[q.answer]);
+  // บทสนทนาที่ยังมีคำถามข้อถัดไป: ยังไม่เปิด Transcript/คำแปล เพื่อไม่ให้เฉลยข้อต่อไป
+  const moreInGroup = q.convo && quiz.list.slice(quiz.i + 1).some(x => x.convo === q.convo);
+  if (q.audio && !moreInGroup) quiz.showTranscript();
+
+  const title = ok ? "✓ ถูกต้อง!" : i === -1 ? "⏱ หมดเวลา" : "✗ ยังไม่ถูก";
+  const last = quiz.i === quiz.list.length - 1;
+  $("feedback").innerHTML = `
+    <div class="feedback ${ok ? "ok" : "bad"}">
+      <h3>${title}</h3>
+      ${ok ? "" : `<div>คำตอบที่ถูกคือ <b>(${LETTERS[q.answer]}) <span class="en">${q.choices[q.answer]}</span></b></div>`}
+      ${q.audio ? `<div class="muted" style="font-size:.85rem;margin-top:4px">${moreInGroup
+        ? "Transcript และคำแปลจะเปิดหลังตอบครบทุกข้อของบทสนทนานี้"
+        : "Transcript แสดงอยู่ในการ์ดเสียงด้านบนแล้ว"}</div>` : ""}
+      ${moreInGroup ? "" : `<div class="th">แปล: ${q.th}</div>`}
+      <div><b>คำอธิบาย:</b> ${q.explain}</div>
+      <ul class="why">${q.why.map((w, j) => `<li><b>(${LETTERS[j]}) <span class="en">${q.choices[j]}</span></b> — ${w}</li>`).join("")}</ul>
+    </div>
+    <div class="next-wrap"><button class="btn primary block" id="nextBtn">${last ? "ดูสรุปผลคะแนน" : "ข้อต่อไป ▸"}</button></div>`;
+  $("nextBtn").onclick = next;
+  $("nextBtn").focus({ preventScroll: true });
+  tick();
+}
+
+function next() {
+  if (quiz.i < quiz.list.length - 1) { quiz.i++; renderQuestion(); window.scrollTo(0, 0); }
+  else finish();
+}
+
+document.addEventListener("keydown", e => {
+  if (!quiz || quiz.done || $("quiz").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest("button") && (e.key === "Enter" || e.key === " ")) return; // ให้ปุ่มที่โฟกัสทำงานเอง
+  const n = quiz.list[quiz.i].choices.length, k = e.key.toLowerCase();
+  const idx = "abcd".indexOf(k) >= 0 ? "abcd".indexOf(k) : "1234".indexOf(k);
+  if (quiz.picked === null && idx >= 0 && idx < n) pick(idx);
+  else if (quiz.picked !== null && (e.key === "Enter" || e.key === "ArrowRight")) { e.preventDefault(); next(); }
+});
+
+/* ---------- สรุปผล ---------- */
+function finish() {
+  stopTimer(); stopAudio();
+  quiz.done = true;
+  const totalSec = Math.round((Date.now() - quiz.start) / 1000);
+  const score = quiz.answers.filter(a => a.ok).length;
+  const parts = {};   // { reading: [ถูก, ทั้งหมด], listening: [ถูก, ทั้งหมด] }
+  quiz.answers.forEach(a => {
+    const p = partOf(byId(a.id));
+    parts[p] = parts[p] || [0, 0];
+    parts[p][0] += a.ok ? 1 : 0; parts[p][1]++;
+    if (a.ok) delete store.wrong[a.id];             // ตอบถูกแล้ว ถือว่าทวนผ่าน
+    else store.wrong[a.id] = (store.wrong[a.id] || 0) + 1;
+  });
+  store.history.push({ t: Date.now(), cat: settings.cat, score, total: quiz.list.length, sec: totalSec, parts });
+  store.history = store.history.slice(-50);
+  saveStore();
+  renderResult(score, totalSec, parts);
+}
+
+const partTiles = parts => Object.entries(parts).map(([p, [s, t]]) =>
+  `<div class="tile"><b>${s}/${t}</b><span>${PART_NAMES[p]} · ${Math.round(s / t * 100)}%</span></div>`).join("");
+
+function renderResult(score, totalSec, parts) {
+  const total = quiz.list.length, pct = Math.round(score / total * 100);
+  const wrong = quiz.answers.filter(a => !a.ok);
+  const msg = pct >= 90 ? "ยอดเยี่ยม! พร้อมสอบจริงแล้ว" : pct >= 70 ? "ดีมาก ทวนข้อที่ผิดอีกนิด" : pct >= 50 ? "พอใช้ ลองทวนคำอธิบายแล้วทำใหม่" : "ไม่เป็นไร ค่อย ๆ ฝึกไปทีละหมวด";
+  $("result").innerHTML = `
+    <h1>สรุปผลคะแนน</h1>
+    <div class="card score-ring">
+      <div class="big">${score} / ${total}</div>
+      <div class="pct">ถูกต้อง ${pct}%</div>
+      <div class="muted" style="margin-top:6px">${msg}</div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><b>${fmt(totalSec)}</b><span>เวลารวม</span></div>
+      <div class="tile"><b>${Math.round(totalSec / total)} วิ</b><span>เฉลี่ยต่อข้อ</span></div>
+      <div class="tile"><b>${wrong.length}</b><span>ข้อที่ผิด</span></div>
+    </div>
+    <h2>แยกตามพาร์ท</h2>
+    <div class="grid2">${partTiles(parts)}</div>
+    <div class="grid2" style="margin-top:14px">
+      <button class="btn primary" id="againBtn">ทำชุดใหม่</button>
+      <button class="btn" id="retryWrongBtn" ${wrong.length ? "" : "disabled"}>ทำข้อที่ผิดอีกครั้ง</button>
+    </div>
+    <h2>${wrong.length ? "ข้อที่ทำผิด — ทวนซ้ำ" : "ไม่มีข้อผิดเลย 🎉"}</h2>
+    ${wrong.map(a => {
+      const q = byId(a.id);
+      return `<div class="card review-item">
+        <span class="tag">${short(q.cat)}</span>
+        <p class="sentence en" style="font-size:1.05rem;margin-top:8px">${stem(q, q.choices[q.answer])}</p>
+        ${q.audio ? `<div class="transcript en">${audioLines(q).map(l => `<p><span class="who">${l.who === "N" ? "" : l.who + ":"}</span>${l.text}</p>`).join("")}</div>` : ""}
+        <div class="ans">คุณตอบ: <b style="color:var(--bad)">${a.picked === -1 ? "หมดเวลา" : `(${LETTERS[a.picked]}) ${q.choices[a.picked]}`}</b>
+          · เฉลย: <b style="color:var(--ok)">(${LETTERS[q.answer]}) ${q.choices[q.answer]}</b></div>
+        <div class="muted" style="font-size:.95rem">${q.explain}</div>
+      </div>`;
+    }).join("")}`;
+  $("againBtn").onclick = () => { quiz = null; renderHome(); };
+  $("retryWrongBtn").onclick = () => startQuiz(buildList(wrong.map(a => byId(a.id)), 0));
+  show("result");
+}
+
+/* ---------- คำศัพท์ ---------- */
+function renderVocab() {
+  $("vocab").innerHTML = `
+    <h1>คำศัพท์ธุรกิจ</h1>
+    <p class="sub">${VOCAB.length} คำที่พบบ่อยในข้อสอบ TOEIC${canSpeak ? " · แตะ 🔊 เพื่อฟังเสียง" : ""}</p>
+    <input class="search" id="vq" type="search" placeholder="ค้นหาคำศัพท์หรือความหมาย…" aria-label="ค้นหาคำศัพท์">
+    <div class="vgrid" id="vlist"></div>`;
+  const draw = term => {
+    term = term.trim().toLowerCase();
+    const list = VOCAB.filter(v => !term || v.w.toLowerCase().includes(term) || v.th.includes(term));
+    $("vlist").innerHTML = list.map(v => `
+      <div class="card vcard">
+        <div><span class="w en">${v.w}</span><span class="pos">${v.pos}</span>
+          ${canSpeak ? `<button class="chip" style="float:right;min-height:36px;padding:2px 10px" data-say="${VOCAB.indexOf(v)}" aria-label="ฟังเสียง ${v.w}">🔊</button>` : ""}</div>
+        <div>${v.th}</div>
+        <div class="ex en">${v.ex}</div>
+      </div>`).join("") || `<p class="muted">ไม่พบคำที่ค้นหา</p>`;
+    $("vlist").querySelectorAll("[data-say]").forEach(b => b.onclick = () => {
+      const v = VOCAB[b.dataset.say];
+      speak([{ who: "N", text: v.w.replace(/\(.*?\)/g, "") }, { who: "N", text: v.ex }]);
+    });
+  };
+  $("vq").addEventListener("input", e => draw(e.target.value));
+  draw("");
+  show("vocab");
+}
+
+/* ---------- สถิติ ---------- */
+function renderStats() {
+  const h = store.history;
+  const pcts = h.map(r => r.score / r.total * 100);
+  const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0;
+  const best = pcts.length ? Math.round(Math.max(...pcts)) : 0;
+  const partSum = {};   // รวมคะแนนแยกพาร์ททุกครั้ง (ประวัติเก่าที่ไม่มี parts จะถูกข้าม)
+  h.forEach(r => Object.entries(r.parts || {}).forEach(([p, [s, t]]) => {
+    partSum[p] = partSum[p] || [0, 0]; partSum[p][0] += s; partSum[p][1] += t;
+  }));
+  const wrongIds = Object.keys(store.wrong).filter(byId).sort((a, b) => store.wrong[b] - store.wrong[a]);
+  const catName = c => GROUP_NAMES[c] || short(c);
+  $("stats").innerHTML = `
+    <h1>สถิติของฉัน</h1>
+    <p class="sub">บันทึกไว้ในเบราว์เซอร์เครื่องนี้ (localStorage)</p>
+    <div class="tiles">
+      <div class="tile"><b>${h.length}</b><span>ครั้งที่ฝึก</span></div>
+      <div class="tile"><b>${h.length ? avg + "%" : "–"}</b><span>คะแนนเฉลี่ย</span></div>
+      <div class="tile"><b>${h.length ? best + "%" : "–"}</b><span>ดีที่สุด</span></div>
+    </div>
+    ${Object.keys(partSum).length ? `<h2>ความแม่นยำสะสมแยกพาร์ท</h2><div class="grid2">${partTiles(partSum)}</div>` : ""}
+    <h2>ประวัติล่าสุด</h2>
+    <div class="card">${h.length ? `<ul class="list">${h.slice(-10).reverse().map(r => `
+      <li><span>${new Date(r.t).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" })}<br><span class="muted">${catName(r.cat)} · ${fmt(r.sec)}</span></span>
+      <b>${r.score}/${r.total} (${Math.round(r.score / r.total * 100)}%)</b></li>`).join("")}</ul>` : `<p class="muted" style="margin:0">ยังไม่มีประวัติ ลองทำข้อสอบชุดแรกดูสิ</p>`}</div>
+    <h2>ข้อที่เคยตอบผิด (${wrongIds.length})</h2>
+    <div class="card">${wrongIds.length ? `<ul class="list">${wrongIds.map(id => {
+      const q = byId(id);
+      return `<li><span><span class="tag">${short(q.cat)}</span><br><span class="en">${stem(q)}</span></span><span class="muted" style="white-space:nowrap">ผิด ${store.wrong[id]} ครั้ง</span></li>`;
+    }).join("")}</ul>
+      <button class="btn primary block" id="statReview" style="margin-top:12px">ทวนข้อเหล่านี้</button>` : `<p class="muted" style="margin:0">ยังไม่มีข้อที่ผิดค้างอยู่</p>`}</div>
+    <button class="btn block" id="resetBtn" style="margin-top:8px;color:var(--bad)">ล้างสถิติทั้งหมด</button>`;
+  if (wrongIds.length) $("statReview").onclick = () => startQuiz(buildList(wrongIds.map(byId), 0));
+  $("resetBtn").onclick = () => {
+    if (!confirm("ลบประวัติและข้อที่ผิดทั้งหมด? ย้อนกลับไม่ได้")) return;
+    store = { history: [], wrong: {} }; saveStore(); renderStats();
+  };
+  show("stats");
+}
+
+renderHome();
+</script>
+</body>
+</html>
