@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14323a">
+<title>เก็งข้อสอบ กฟน. · การไฟฟ้านครหลวง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #14323a; --ink-soft: #3a5a62; --paper: #f5f4ef; --card: #fff; --line: #e2ded3;
+    --accent: #e06c0b; --accent-bg: #fdf0e3; --muted: #6b7280;
+    --ok: #15803d; --ok-bg: #e7f6ec; --bad: #b91c1c; --bad-bg: #fdecec;
+    --radius: 14px; --nav-h: 64px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 17px/1.65 "IBM Plex Sans Thai", "Sarabun", "Leelawadee UI", system-ui, sans-serif;
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+  }
+  .en { font-family: "Source Serif 4", Georgia, "Times New Roman", serif; }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  header {
+    position: sticky; top: 0; z-index: 10; background: var(--ink); color: #fff;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  }
+  .head-inner { max-width: 780px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: .2px; }
+  .brand small { display: block; font-weight: 400; opacity: .7; font-size: .78rem; }
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex;
+    background: #fff; border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom); height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  }
+  nav.tabs button {
+    flex: 1; border: 0; background: none; color: var(--muted); font-size: .8rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  nav.tabs button .ic { font-size: 1.35rem; line-height: 1; }
+  nav.tabs button[aria-current="page"] { color: var(--accent); font-weight: 600; }
+  @media (min-width: 768px) {
+    body { padding-bottom: 32px; }
+    nav.tabs { position: static; height: auto; background: none; border: 0; padding: 0; gap: 6px; align-items: center; }
+    nav.tabs button {
+      flex: none; flex-direction: row; gap: 6px; height: 38px; padding: 0 14px; border-radius: 10px;
+      color: #c9d8dc; font-size: .92rem; line-height: 1; white-space: nowrap;
+    }
+    nav.tabs button:hover { background: rgba(255,255,255,.08); }
+    nav.tabs button .ic { font-size: 1rem; }
+    nav.tabs button[aria-current="page"] { color: #fff; background: rgba(255,255,255,.16); box-shadow: inset 0 -2px 0 var(--accent); }
+  }
+
+  main { max-width: 780px; margin: 0 auto; padding: 16px; }
+  .screen[hidden] { display: none; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; line-height: 1.3; }
+  h2 { font-size: 1.15rem; margin: 24px 0 10px; }
+  p.sub { margin: 0 0 16px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .muted { color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 50px; padding: 10px 20px; border-radius: 12px; border: 1px solid var(--line);
+    background: #fff; font-weight: 600;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.block { width: 100%; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .chips .chip { width: 100%; text-align: center; line-height: 1.3; border-radius: 10px; }
+  .chip {
+    border: 1.5px solid var(--line); background: #fff; border-radius: 999px;
+    padding: 8px 14px; min-height: 44px; font-size: .92rem;
+  }
+  .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); color: #8a4705; font-weight: 600; }
+  .field-label { font-weight: 600; margin: 14px 0 8px; display: block; }
+  .field-label:first-child { margin-top: 0; }
+  .field-sub { font-size: .8rem; color: var(--muted); margin: 10px 0 6px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; text-align: center; }
+  .tile b { display: block; font-size: 1.45rem; line-height: 1.2; }
+  .tile span { font-size: .8rem; color: var(--muted); }
+
+  .qbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tag { display: inline-block; font-size: .78rem; padding: 2px 10px; border-radius: 999px; background: #e4eef0; color: var(--ink-soft); }
+  .timers { display: flex; gap: 12px; font-variant-numeric: tabular-nums; font-size: .9rem; }
+  .timers .warn { color: var(--bad); font-weight: 700; }
+  .progress { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
+  .progress > i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+  .sentence { font-size: 1.15rem; line-height: 1.75; margin: 0; }
+  .passage { display: block; background: #f3f6f7; border-left: 4px solid var(--ink-soft); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; font-size: 1rem; }
+  .blank { display: inline-block; min-width: 5.5em; border-bottom: 2px solid var(--ink); text-align: center; }
+  .blank.filled { border-bottom-color: var(--ok); background: var(--ok-bg); color: var(--ok); font-weight: 600; padding: 0 6px; border-radius: 4px 4px 0 0; }
+  .blank.filled::before { content: "✓ "; font-family: system-ui, sans-serif; }
+  .choices { display: grid; gap: 10px; margin: 16px 0; }
+  .choice {
+    display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
+    min-height: 56px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff;
+    font-size: 1.05rem; transition: border-color .15s, background .15s;
+  }
+  .choice:hover:not(:disabled) { border-color: var(--ink-soft); }
+  .choice .letter {
+    flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+    background: #eaf0f1; font-weight: 700; font-size: .9rem;
+  }
+  .choice:disabled { cursor: default; }
+  .choice.correct { border-color: var(--ok); background: var(--ok-bg); }
+  .choice.correct .letter { background: var(--ok); color: #fff; }
+  .choice.wrong { border-color: var(--bad); background: var(--bad-bg); }
+  .choice.wrong .letter { background: var(--bad); color: #fff; }
+  .feedback { border-radius: var(--radius); padding: 16px; margin-bottom: 14px; border: 1px solid; }
+  .feedback.ok { background: var(--ok-bg); border-color: #b7e2c4; }
+  .feedback.bad { background: var(--bad-bg); border-color: #f3c1c1; }
+  .feedback h3 { margin: 0 0 6px; font-size: 1.1rem; }
+  .why { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; font-size: .95rem; }
+  .why li { background: rgba(255,255,255,.7); border-radius: 8px; padding: 8px 10px; }
+  .next-wrap {
+    position: sticky; z-index: 5; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    margin: 0 -16px; padding: 10px 16px 12px; background: var(--paper);
+    border-top: 1px solid var(--line); box-shadow: 0 -8px 16px -10px rgba(20,50,58,.25);
+  }
+  @media (min-width: 768px) { .next-wrap { bottom: 0; } }
+  .kbd-hint { font-size: .8rem; color: var(--muted); text-align: center; margin-top: 8px; }
+  @media (hover: none) { .kbd-hint { display: none; } }
+
+  .score-ring { text-align: center; padding: 24px 16px; }
+  .score-ring .big { font-size: 3rem; font-weight: 700; line-height: 1; }
+  .score-ring .pct { font-size: 1.2rem; color: var(--accent); font-weight: 600; margin-top: 6px; }
+  .review-item { border-left: 4px solid var(--bad); }
+  .review-item .ans { font-size: .95rem; margin: 8px 0; }
+  .list { list-style: none; padding: 0; margin: 0; }
+  .list li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
+  .list li:last-child { border-bottom: 0; }
+
+  .search { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; margin-bottom: 12px; }
+  .vgrid { display: grid; gap: 10px; }
+  @media (min-width: 640px) { .vgrid { grid-template-columns: 1fr 1fr; } }
+  .vcard { margin: 0; }
+  .vcard .w { font-size: 1.05rem; font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="brand">เก็งข้อสอบ กฟน.<small>การไฟฟ้านครหลวง · ความรู้ทั่วไป + ความรู้เฉพาะ</small></div>
+    <nav class="tabs" aria-label="เมนูหลัก">
+      <button data-nav="home"><span class="ic" aria-hidden="true">✎</span>ฝึกทำข้อสอบ</button>
+      <button data-nav="facts"><span class="ic" aria-hidden="true">▤</span>สรุปจำ</button>
+      <button data-nav="stats"><span class="ic" aria-hidden="true">◔</span>สถิติ</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen"></section>
+  <section id="quiz" class="screen" hidden></section>
+  <section id="result" class="screen" hidden></section>
+  <section id="facts" class="screen" hidden></section>
+  <section id="stats" class="screen" hidden></section>
+</main>
+
+<script>
+/* =====================================================================
+   1) คลังข้อมูล — เพิ่มหมวด / โจทย์ / สรุปจำ ได้ที่ส่วนนี้
+   ===================================================================== */
+
+// หมวดหมู่: key ใช้อ้างใน field "cat" ของโจทย์
+const CATEGORIES = {
+  math:  "คณิตศาสตร์ · อนุกรม/ร้อยละ/โจทย์ปัญหา",
+  logic: "เหตุผล · อุปมา/เงื่อนไข/สรุปความ",
+  thai:  "ภาษาไทย · การใช้ภาษา/สำนวน/อ่านจับใจความ",
+  eng:   "ภาษาอังกฤษ · Grammar/Vocabulary",
+  mea:   "ความรู้เกี่ยวกับ กฟน. · ประวัติ/บทบาท/บริการ",
+  law:   "กฎหมายที่เกี่ยวข้อง · PDPA/ข้อมูลข่าวสาร/พัสดุ",
+  elec:  "ไฟฟ้าพื้นฐาน · วงจร/กำลัง/ความปลอดภัย",
+};
+// ภาคของข้อสอบ → หมวดในภาคนั้น
+const PARTS = {
+  general: ["math", "logic", "thai", "eng"],
+  special: ["mea", "law", "elec"],
+};
+const PART_NAMES = { general: "ความรู้ทั่วไป", special: "ความรู้เฉพาะ กฟน." };
+
+/* รูปแบบโจทย์ 1 ข้อ:
+   id      : รหัสไม่ซ้ำกัน (ใช้เก็บสถิติข้อที่ผิด ห้ามเปลี่ยนภายหลัง)
+   cat     : key จาก CATEGORIES
+   q       : โจทย์ (ถ้ามี ------- จะแสดงเป็นช่องว่างเติมคำ)
+   p       : (ไม่บังคับ) บทความ/ข้อความประกอบโจทย์
+   choices : ตัวเลือก 4 ตัว (ก–ง)
+   answer  : index ของคำตอบที่ถูก (0=ก, 1=ข, 2=ค, 3=ง)
+   explain : คำอธิบาย/วิธีทำ
+   why     : (ไม่บังคับ) เหตุผลรายตัวเลือก เรียงตาม ก–ง                    */
+const QUESTIONS = [
+  // ---------- คณิตศาสตร์ ----------
+  { id: "math-01", cat: "math", q: "2, 6, 12, 20, 30, ... ตัวถัดไปคือข้อใด",
+    choices: ["40", "42", "44", "36"], answer: 1,
+    explain: "ผลต่างเพิ่มทีละ 2 คือ +4, +6, +8, +10 ตัวถัดไปจึง +12 → 30 + 12 = 42 (หรือมองเป็น 1×2, 2×3, 3×4, 4×5, 5×6, 6×7)" },
+  { id: "math-02", cat: "math", q: "3, 5, 9, 17, 33, ... ตัวถัดไปคือข้อใด",
+    choices: ["49", "57", "65", "66"], answer: 2,
+    explain: "ผลต่างเป็น 2, 4, 8, 16 (คูณ 2 ทุกครั้ง) ตัวถัดไปจึง +32 → 33 + 32 = 65 (หรือ ตัวก่อนหน้า × 2 − 1)" },
+  { id: "math-03", cat: "math", q: "สินค้าติดราคา 1,200 บาท ลดราคา 15% แล้วลดเพิ่มอีก 10% จากราคาที่ลดแล้ว ต้องจ่ายเงินเท่าใด",
+    choices: ["900 บาท", "918 บาท", "930 บาท", "960 บาท"], answer: 1,
+    explain: "1,200 × 0.85 = 1,020 บาท → 1,020 × 0.90 = 918 บาท",
+    why: ["เป็นการเอา 15% + 10% = 25% มาลดครั้งเดียว ซึ่งผิด เพราะครั้งที่สองลดจากราคาที่ลดแล้ว", "ถูกต้อง", "คำนวณคลาดเคลื่อน", "ลดแค่ 20%"] },
+  { id: "math-04", cat: "math", q: "ซื้อสินค้ามา 800 บาท ขายไป 1,000 บาท ได้กำไรกี่เปอร์เซ็นต์",
+    choices: ["20%", "25%", "30%", "80%"], answer: 1,
+    explain: "กำไร = 200 บาท คิดร้อยละจากต้นทุน: 200 ÷ 800 × 100 = 25%",
+    why: ["คิดจากราคาขาย (200 ÷ 1,000) ซึ่งผิด กำไร/ขาดทุนคิดจากทุน", "ถูกต้อง", "คำนวณคลาดเคลื่อน", "เป็นสัดส่วนทุนต่อราคาขาย ไม่ใช่กำไร"] },
+  { id: "math-05", cat: "math", q: "นาย ก ทำงานชิ้นหนึ่งเสร็จใน 6 วัน นาย ข ทำงานเดียวกันเสร็จใน 12 วัน ถ้าทำร่วมกันจะเสร็จในกี่วัน",
+    choices: ["3 วัน", "4 วัน", "6 วัน", "9 วัน"], answer: 1,
+    explain: "ใน 1 วันทำได้ 1/6 + 1/12 = 3/12 = 1/4 ของงาน → ใช้ 4 วัน" },
+  { id: "math-06", cat: "math", q: "รถยนต์วิ่งด้วยอัตราเร็ว 72 กิโลเมตรต่อชั่วโมง เท่ากับกี่เมตรต่อวินาที",
+    choices: ["12", "20", "25", "72"], answer: 1,
+    explain: "72 × 1,000 ÷ 3,600 = 20 m/s (ทางลัด: กม./ชม. × 5/18)" },
+  { id: "math-07", cat: "math", q: "คะแนนเฉลี่ยของนักเรียน 5 คนเท่ากับ 70 คะแนน เมื่อรวมคะแนนนักเรียนอีก 1 คน ค่าเฉลี่ยกลายเป็น 72 คะแนน นักเรียนคนที่เพิ่มมาได้กี่คะแนน",
+    choices: ["72", "78", "82", "84"], answer: 2,
+    explain: "ผลรวมเดิม 5 × 70 = 350 · ผลรวมใหม่ 6 × 72 = 432 · คนที่เพิ่ม = 432 − 350 = 82" },
+  { id: "math-08", cat: "math", q: "บ้านหลังหนึ่งใช้ไฟฟ้า 350 หน่วย คิดค่าไฟหน่วยละ 4 บาท และต้องบวกภาษีมูลค่าเพิ่ม 7% รวมต้องจ่ายเท่าใด",
+    choices: ["1,400 บาท", "1,470 บาท", "1,498 บาท", "1,507 บาท"], answer: 2,
+    explain: "350 × 4 = 1,400 บาท → 1,400 × 1.07 = 1,498 บาท",
+    why: ["ยังไม่ได้บวก VAT", "บวกเพิ่มแค่ 5%", "ถูกต้อง", "คำนวณคลาดเคลื่อน"] },
+  { id: "math-09", cat: "math", q: "แบ่งเงิน 4,500 บาท ให้ ก : ข : ค ในอัตราส่วน 2 : 3 : 4 ค จะได้เงินเท่าใด",
+    choices: ["1,000 บาท", "1,500 บาท", "2,000 บาท", "2,250 บาท"], answer: 2,
+    explain: "รวม 2 + 3 + 4 = 9 ส่วน → ส่วนละ 4,500 ÷ 9 = 500 บาท → ค ได้ 4 × 500 = 2,000 บาท" },
+  { id: "math-10", cat: "math", q: "30% ของจำนวนหนึ่งเท่ากับ 45 จำนวนนั้นคือเท่าใด",
+    choices: ["135", "150", "155", "180"], answer: 1,
+    explain: "0.30 × x = 45 → x = 45 ÷ 0.30 = 150" },
+
+  // ---------- เหตุผล ----------
+  { id: "logic-01", cat: "logic", q: "ครู : นักเรียน  ::  แพทย์ : ?",
+    choices: ["พยาบาล", "โรงพยาบาล", "ผู้ป่วย", "ยา"], answer: 2,
+    explain: "ความสัมพันธ์ ผู้ให้บริการ : ผู้รับบริการ — ครูสอนนักเรียน แพทย์รักษาผู้ป่วย",
+    why: ["เป็นผู้ร่วมงาน ไม่ใช่ผู้รับบริการ", "เป็นสถานที่", "ถูกต้อง", "เป็นเครื่องมือ"] },
+  { id: "logic-02", cat: "logic", q: "นาฬิกา : เวลา  ::  เทอร์โมมิเตอร์ : ?",
+    choices: ["ปรอท", "อุณหภูมิ", "ความร้อน", "ไข้"], answer: 1,
+    explain: "ความสัมพันธ์ เครื่องมือ : สิ่งที่วัด — นาฬิกาวัดเวลา เทอร์โมมิเตอร์วัดอุณหภูมิ",
+    why: ["เป็นส่วนประกอบของเทอร์โมมิเตอร์", "ถูกต้อง", "เป็นพลังงาน ไม่ใช่ปริมาณที่อ่านค่าได้", "เป็นอาการที่ใช้เทอร์โมมิเตอร์ตรวจ ไม่ใช่สิ่งที่วัด"] },
+  { id: "logic-03", cat: "logic", q: "กำหนด A > B, B = C และ C < D ข้อใดสรุปได้แน่นอน",
+    choices: ["A > C", "D > A", "A = D", "B > D"], answer: 0,
+    explain: "A > B และ B = C → A > C แน่นอน ส่วน A กับ D ไม่มีความสัมพันธ์ที่บอกได้ (ทั้งคู่มากกว่า C)",
+    why: ["ถูกต้อง", "สรุปไม่ได้", "สรุปไม่ได้", "ผิด เพราะ B = C < D จึงได้ B < D"] },
+  { id: "logic-04", cat: "logic", q: "\"พนักงานทุกคนของบริษัทนี้ผ่านการอบรมความปลอดภัย\" และ \"นายเอเป็นพนักงานของบริษัทนี้\" ข้อใดสรุปได้ถูกต้อง",
+    choices: ["นายเอผ่านการอบรมความปลอดภัย", "ทุกคนที่ผ่านการอบรมเป็นพนักงานบริษัทนี้", "นายเอเป็นวิทยากรอบรมความปลอดภัย", "สรุปไม่ได้"], answer: 0,
+    explain: "นายเออยู่ในกลุ่ม \"พนักงานทุกคน\" จึงต้องผ่านการอบรมด้วย",
+    why: ["ถูกต้อง", "กลับด้านเงื่อนไข — ผู้ผ่านอบรมอาจเป็นคนนอกบริษัทก็ได้", "ไม่มีข้อมูล", "สรุปได้ — นายเอต้องผ่านการอบรม"] },
+  { id: "logic-05", cat: "logic", q: "\"นักกีฬาบางคนเป็นทหาร\" และ \"ทหารทุกคนวิ่งเร็ว\" ข้อใดสรุปได้ถูกต้อง",
+    choices: ["นักกีฬาทุกคนวิ่งเร็ว", "นักกีฬาบางคนวิ่งเร็ว", "คนที่วิ่งเร็วทุกคนเป็นทหาร", "ทหารบางคนไม่ใช่นักกีฬา"], answer: 1,
+    explain: "นักกีฬาที่เป็นทหาร (มีอย่างน้อยบางคน) ต้องวิ่งเร็ว จึงสรุปได้ว่านักกีฬาบางคนวิ่งเร็ว",
+    why: ["รู้แค่นักกีฬาบางคน ไม่ใช่ทุกคน", "ถูกต้อง", "กลับด้านเงื่อนไข", "ไม่มีข้อมูลยืนยัน"] },
+  { id: "logic-06", cat: "logic", q: "เดินไปทางทิศเหนือ 5 กม. เลี้ยวขวาเดิน 3 กม. แล้วเลี้ยวขวาอีกครั้งเดิน 5 กม. ตอนนี้อยู่ตำแหน่งใดเทียบกับจุดเริ่มต้น",
+    choices: ["ทิศเหนือ 3 กม.", "ทิศตะวันออก 3 กม.", "ทิศตะวันตก 3 กม.", "ทิศใต้ 5 กม."], answer: 1,
+    explain: "เหนือ 5 → เลี้ยวขวา = ตะวันออก 3 → เลี้ยวขวา = ใต้ 5 (หักล้างกับเหนือ 5) เหลือ ตะวันออก 3 กม." },
+  { id: "logic-07", cat: "logic", q: "A, B, C, D, E นั่งเรียงแถวหน้ากระดาน C นั่งตรงกลาง A นั่งซ้ายสุด B นั่งติดกับ A และ E ไม่ได้นั่งขวาสุด ใครนั่งขวาสุด",
+    choices: ["B", "C", "D", "E"], answer: 2,
+    explain: "ตำแหน่ง 1–5 จากซ้าย: A=1, B=2, C=3 เหลือ 4 กับ 5 — E ไม่อยู่ขวาสุด จึง E=4, D=5" },
+  { id: "logic-08", cat: "logic", q: "A, C, F, J, O, ... ตัวถัดไปคือข้อใด",
+    choices: ["S", "T", "U", "V"], answer: 2,
+    explain: "ลำดับอักษร 1, 3, 6, 10, 15 (เพิ่ม +2, +3, +4, +5) ตัวถัดไป +6 = 21 คือ U" },
+  { id: "logic-09", cat: "logic", q: "ถ้า MEA เขียนเป็นรหัส NFB แล้ว EGAT จะเขียนเป็นรหัสใด",
+    choices: ["FHBU", "DFZS", "FGBU", "FHCU"], answer: 0,
+    explain: "เลื่อนตัวอักษรไปข้างหน้า 1 ตัว (M→N, E→F, A→B) ดังนั้น E→F, G→H, A→B, T→U = FHBU",
+    why: ["ถูกต้อง", "เลื่อนถอยหลัง", "G ไม่ได้เลื่อน", "A เลื่อน 2 ตัว"] },
+  { id: "logic-10", cat: "logic", q: "วันนี้เป็นวันพุธ อีก 100 วันข้างหน้าจะตรงกับวันอะไร",
+    choices: ["วันจันทร์", "วันพฤหัสบดี", "วันศุกร์", "วันเสาร์"], answer: 2,
+    explain: "100 ÷ 7 = 14 สัปดาห์ เศษ 2 → พุธ + 2 วัน = ศุกร์" },
+
+  // ---------- ภาษาไทย ----------
+  { id: "thai-01", cat: "thai", q: "ข้อใดสะกดถูกต้องทุกคำ",
+    choices: ["อนุญาต สังเกต โอกาส", "อนุญาติ ปรากฏ ผลลัพธ์", "ศรีษะ รสชาติ ลายเซ็น", "กะเพรา ไอศครีม กาลเทศะ"], answer: 0,
+    explain: "ข้อ ก ถูกทุกคำ",
+    why: ["ถูกต้อง", "อนุญาติ → ที่ถูกคือ อนุญาต", "ศรีษะ → ที่ถูกคือ ศีรษะ", "ไอศครีม → ที่ถูกคือ ไอศกรีม"] },
+  { id: "thai-02", cat: "thai", q: "คำใดสะกดผิด",
+    choices: ["บิณฑบาต", "อานิสงส์", "ปรากฎ", "ผาสุก"], answer: 2,
+    explain: "ที่ถูกคือ \"ปรากฏ\" (ใช้ ฏ ปฏัก)" },
+  { id: "thai-03", cat: "thai", q: "ข้อใดใช้ลักษณนามไม่ถูกต้อง",
+    choices: ["ช้างบ้าน 2 เชือก", "ขลุ่ย 1 เลา", "ร่ม 3 คัน", "แห 1 ผืน"], answer: 3,
+    explain: "แห (เครื่องมือจับปลา) ใช้ลักษณนามว่า \"ปาก\" — แห 1 ปาก" },
+  { id: "thai-04", cat: "thai", q: "สำนวน \"น้ำขึ้นให้รีบตัก\" หมายถึงข้อใด",
+    choices: ["ทำงานให้เสร็จก่อนกำหนด", "มีโอกาสดีให้รีบทำ", "เก็บออมไว้ใช้ยามจำเป็น", "อย่าโลภมากเกินตัว"], answer: 1,
+    explain: "น้ำขึ้นให้รีบตัก = เมื่อมีโอกาสดีอยู่ตรงหน้าให้รีบฉวยไว้" },
+  { id: "thai-05", cat: "thai", q: "สำนวน \"ชักใบให้เรือเสีย\" หมายถึงข้อใด",
+    choices: ["พูดหรือทำนอกเรื่องจนการสนทนาหรืองานเสีย", "ทำงานโดยไม่มีแผน", "ทรยศต่อพวกพ้อง", "ทำเกินหน้าที่ของตน"], answer: 0,
+    explain: "ชักใบให้เรือเสีย = พูดหรือทำให้เรื่องที่กำลังดำเนินอยู่ออกนอกทางจนเสียการ" },
+  { id: "thai-06", cat: "thai",
+    p: "การประหยัดพลังงานไม่ได้หมายถึงการไม่ใช้ไฟฟ้า แต่หมายถึงการใช้อย่างรู้คุณค่า เช่น ปิดไฟเมื่อไม่ใช้งาน ตั้งอุณหภูมิเครื่องปรับอากาศที่ 25–26 องศาเซลเซียส และเลือกเครื่องใช้ไฟฟ้าที่มีฉลากประหยัดไฟเบอร์ 5 ซึ่งช่วยลดค่าใช้จ่ายของครัวเรือนและลดการปล่อยก๊าซเรือนกระจกไปพร้อมกัน",
+    q: "ข้อใดเป็นใจความสำคัญของข้อความนี้",
+    choices: ["ควรเลือกซื้อเครื่องใช้ไฟฟ้าฉลากเบอร์ 5 เท่านั้น", "การประหยัดพลังงานคือการใช้ไฟฟ้าอย่างรู้คุณค่า ซึ่งเป็นผลดีทั้งต่อครัวเรือนและสิ่งแวดล้อม", "ควรงดใช้เครื่องปรับอากาศเพื่อลดค่าไฟ", "ก๊าซเรือนกระจกเกิดจากการใช้ไฟฟ้าในครัวเรือน"], answer: 1,
+    explain: "ประโยคแรกบอกความหมาย (ใช้อย่างรู้คุณค่า) ส่วนท้ายบอกผลดี ส่วนตัวอย่างเป็นเพียงรายละเอียดสนับสนุน",
+    why: ["เป็นเพียงตัวอย่างหนึ่ง (และไม่ได้บอกว่า \"เท่านั้น\")", "ถูกต้อง", "ขัดกับข้อความ — ไม่ได้ให้งดใช้", "ข้อความไม่ได้กล่าวไว้"] },
+  { id: "thai-07", cat: "thai", q: "คำใดมีความหมายต่างจากคำอื่น",
+    choices: ["ดวงอาทิตย์", "สุริยา", "ทินกร", "จันทรา"], answer: 3,
+    explain: "ดวงอาทิตย์ สุริยา ทินกร หมายถึงพระอาทิตย์ ส่วน จันทรา หมายถึงดวงจันทร์" },
+  { id: "thai-08", cat: "thai", q: "คำว่า \"อุปโภค\" หมายถึงข้อใด",
+    choices: ["กิน", "ใช้สอย", "ซื้อขาย", "เก็บสะสม"], answer: 1,
+    explain: "อุปโภค = ใช้สอย (เช่น เสื้อผ้า ของใช้) ส่วน บริโภค = กิน",
+    why: ["คือความหมายของ บริโภค", "ถูกต้อง", "ไม่ใช่ความหมายของคำนี้", "ไม่ใช่ความหมายของคำนี้"] },
+  { id: "thai-09", cat: "thai", q: "สำนวน \"กระต่ายตื่นตูม\" หมายถึงข้อใด",
+    choices: ["ขี้ขลาดไม่กล้าเผชิญปัญหา", "ตื่นตกใจง่ายโดยไม่ไตร่ตรองหาความจริง", "ทำอะไรรวดเร็วเกินไป", "ชอบอวดดีเกินตัว"], answer: 1,
+    explain: "กระต่ายตื่นตูม = ตื่นตกใจกับเรื่องที่ยังไม่ได้พิสูจน์ความจริง" },
+  { id: "thai-10", cat: "thai", q: "คำใดสะกดถูกต้อง",
+    choices: ["เบญจเพศ", "ทะเลสาป", "พิสดาร", "สังเกตุ"], answer: 2,
+    explain: "พิสดาร สะกดถูก",
+    why: ["ที่ถูกคือ เบญจเพส", "ที่ถูกคือ ทะเลสาบ", "ถูกต้อง", "ที่ถูกคือ สังเกต"] },
+
+  // ---------- ภาษาอังกฤษ ----------
+  { id: "eng-01", cat: "eng", q: "The technician ------- the electric meter before he left the house.",
+    choices: ["check", "checks", "checked", "checking"], answer: 2,
+    explain: "เหตุการณ์ในอดีต (before he left) จึงใช้ Past Simple → checked" },
+  { id: "eng-02", cat: "eng", q: "Customers can pay their electricity bills either online ------- at any service center.",
+    choices: ["and", "or", "nor", "but"], answer: 1,
+    explain: "คู่คำเชื่อม either … or = อย่างใดอย่างหนึ่ง (neither คู่กับ nor)" },
+  { id: "eng-03", cat: "eng", q: "Please do not touch fallen power lines because they are extremely -------.",
+    choices: ["danger", "dangerous", "dangerously", "endanger"], answer: 1,
+    explain: "หลัง be + extremely (adverb) ต้องเป็น Adjective → dangerous",
+    why: ["คำนาม", "ถูกต้อง: Adjective", "Adverb ใช้ขยายกริยา/คุณศัพท์ ไม่ใช่ตามหลัง be", "คำกริยา"] },
+  { id: "eng-04", cat: "eng", q: "The power ------- lasted for three hours because of the storm.",
+    choices: ["outage", "output", "outlet", "outcome"], answer: 0,
+    explain: "power outage = ไฟฟ้าดับ",
+    why: ["ถูกต้อง: ไฟดับ", "ผลผลิต/กำลังที่จ่ายออก", "เต้ารับไฟฟ้า / ร้านจำหน่าย", "ผลลัพธ์"] },
+  { id: "eng-05", cat: "eng", q: "All employees must wear safety helmets ------- working on site.",
+    choices: ["during", "while", "since", "for"], answer: 1,
+    explain: "while + V-ing ได้ (ละประธาน) ส่วน during ต้องตามด้วยคำนาม เช่น during work" },
+  { id: "eng-06", cat: "eng", q: "If I ------- you, I would apply for the engineering position.",
+    choices: ["am", "was", "were", "be"], answer: 2,
+    explain: "If-clause แบบที่ 2 (สมมติไม่จริงในปัจจุบัน) ใช้ were กับทุกประธานในภาษาทางการ" },
+  { id: "eng-07", cat: "eng", q: "The monthly report must be submitted ------- Friday.",
+    choices: ["until", "by", "since", "during"], answer: 1,
+    explain: "by = ภายใน (เส้นตาย) ใช้กับการกระทำที่เกิดครั้งเดียว ส่วน until ใช้กับการกระทำที่ต่อเนื่องจนถึงเวลานั้น" },
+  { id: "eng-08", cat: "eng", q: "A: \"Could you tell me how to get to the MEA office?\"  B: \"_______\"",
+    choices: ["Yes, I could.", "Sure. Go straight and turn left at the second corner.", "It's my pleasure to meet you.", "I went there yesterday."], answer: 1,
+    explain: "ผู้ถามขอให้บอกทาง คำตอบที่เหมาะสมคือการบอกเส้นทาง",
+    why: ["ตอบรับแต่ไม่ได้ให้ข้อมูลที่ถาม", "ถูกต้อง", "ใช้ตอนทักทายครั้งแรก", "ไม่ตอบคำถาม"] },
+  { id: "eng-09", cat: "eng", q: "The meeting has been postponed. คำว่า postponed มีความหมายใกล้เคียงกับข้อใด",
+    choices: ["cancelled", "delayed", "arranged", "finished"], answer: 1,
+    explain: "postpone = เลื่อนออกไป ≈ delay",
+    why: ["ยกเลิก", "ถูกต้อง: เลื่อน/ล่าช้า", "จัดเตรียม", "เสร็จสิ้น"] },
+  { id: "eng-10", cat: "eng", q: "Neither the manager nor the engineers ------- aware of the problem.",
+    choices: ["was", "were", "is", "has been"], answer: 1,
+    explain: "neither … nor ผันกริยาตามประธานตัวที่อยู่ใกล้กริยา (engineers = พหูพจน์) และเป็นอดีต → were" },
+
+  // ---------- ความรู้เกี่ยวกับ กฟน. ----------
+  { id: "mea-01", cat: "mea", q: "การไฟฟ้านครหลวงจัดตั้งขึ้นตามกฎหมายใด",
+    choices: ["พ.ร.บ.การไฟฟ้านครหลวง พ.ศ. 2501", "พ.ร.บ.การไฟฟ้าส่วนภูมิภาค พ.ศ. 2503", "พ.ร.บ.การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย พ.ศ. 2511", "พ.ร.บ.การประกอบกิจการพลังงาน พ.ศ. 2550"], answer: 0,
+    explain: "กฟน. เป็นรัฐวิสาหกิจที่จัดตั้งขึ้นตาม พ.ร.บ.การไฟฟ้านครหลวง พ.ศ. 2501",
+    why: ["ถูกต้อง", "กฎหมายจัดตั้ง กฟภ.", "กฎหมายจัดตั้ง กฟผ.", "กฎหมายกำกับกิจการพลังงาน (จัดตั้ง กกพ.)"] },
+  { id: "mea-02", cat: "mea", q: "การไฟฟ้านครหลวงก่อตั้งขึ้นเมื่อวันที่เท่าใด",
+    choices: ["1 สิงหาคม 2501", "20 กันยายน 2427", "1 พฤษภาคม 2512", "28 กันยายน 2503"], answer: 0,
+    explain: "กฟน. ก่อตั้งเมื่อ 1 สิงหาคม พ.ศ. 2501",
+    why: ["ถูกต้อง", "วันที่มีการเปิดไฟฟ้าครั้งแรกในประเทศไทย", "วันก่อตั้ง กฟผ.", "วันก่อตั้ง กฟภ."] },
+  { id: "mea-03", cat: "mea", q: "การไฟฟ้านครหลวงอยู่ในสังกัดกระทรวงใด",
+    choices: ["กระทรวงพลังงาน", "กระทรวงมหาดไทย", "กระทรวงการคลัง", "กระทรวงอุตสาหกรรม"], answer: 1,
+    explain: "กฟน. (และ กฟภ.) สังกัดกระทรวงมหาดไทย ส่วน กฟผ. สังกัดกระทรวงพลังงาน" },
+  { id: "mea-04", cat: "mea", q: "พื้นที่ให้บริการจำหน่ายไฟฟ้าของการไฟฟ้านครหลวงครอบคลุมจังหวัดใด",
+    choices: ["กรุงเทพฯ นนทบุรี ปทุมธานี", "กรุงเทพฯ นนทบุรี สมุทรปราการ", "กรุงเทพฯ สมุทรปราการ สมุทรสาคร", "กรุงเทพฯ และปริมณฑลทั้ง 5 จังหวัด"], answer: 1,
+    explain: "กฟน. รับผิดชอบ 3 จังหวัด: กรุงเทพมหานคร นนทบุรี และสมุทรปราการ (ปทุมธานี สมุทรสาคร นครปฐม อยู่ในความรับผิดชอบของ กฟภ.)" },
+  { id: "mea-05", cat: "mea", q: "การไฟฟ้านครหลวงเกิดจากการรวมกิจการของหน่วยงานใด",
+    choices: ["การไฟฟ้ากรุงเทพ กับ บริษัทไฟฟ้าสยาม จำกัด", "การไฟฟ้ากรุงเทพ กับ การไฟฟ้ายันฮี", "กรมโยธาธิการ กับ การลิกไนท์", "บริษัทไฟฟ้าสยาม จำกัด กับ การไฟฟ้าตะวันออกเฉียงเหนือ"], answer: 0,
+    explain: "กฟน. รวมกิจการ \"การไฟฟ้ากรุงเทพ\" กับ \"บริษัทไฟฟ้าสยาม จำกัด\" เข้าด้วยกันในปี 2501 (การไฟฟ้ายันฮี การลิกไนท์ และการไฟฟ้าตะวันออกเฉียงเหนือ ต่อมารวมเป็น กฟผ.)" },
+  { id: "mea-06", cat: "mea", q: "การไฟฟ้านครหลวงรับซื้อพลังงานไฟฟ้าส่วนใหญ่จากหน่วยงานใดเพื่อนำมาจำหน่าย",
+    choices: ["การไฟฟ้าส่วนภูมิภาค (กฟภ.)", "การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.)", "คณะกรรมการกำกับกิจการพลังงาน (กกพ.)", "บริษัทผลิตไฟฟ้าต่างประเทศโดยตรง"], answer: 1,
+    explain: "กฟผ. เป็นผู้ผลิตและส่งไฟฟ้า แล้วขายส่งให้ กฟน. และ กฟภ. นำไปจำหน่ายต่อให้ผู้ใช้ไฟ",
+    why: ["เป็นผู้จำหน่ายเหมือนกัน แต่คนละพื้นที่", "ถูกต้อง", "เป็นหน่วยงานกำกับดูแล ไม่ได้ขายไฟ", "ไม่ใช่แหล่งหลัก"] },
+  { id: "mea-07", cat: "mea", q: "ไฟฟ้าเข้ามาในประเทศไทยครั้งแรกในรัชสมัยใด",
+    choices: ["รัชกาลที่ 4", "รัชกาลที่ 5", "รัชกาลที่ 6", "รัชกาลที่ 7"], answer: 1,
+    explain: "พ.ศ. 2427 สมัยรัชกาลที่ 5 จอมพลเจ้าพระยาสุรศักดิ์มนตรี (เจิม แสง-ชูโต) นำเครื่องกำเนิดไฟฟ้ามาเปิดไฟฟ้าครั้งแรกที่ศาลาว่าการกลาโหม" },
+  { id: "mea-08", cat: "mea", q: "ค่าไฟฟ้าผันแปร (ค่า Ft) ที่เรียกเก็บในบิลค่าไฟ ใครเป็นผู้พิจารณาและประกาศ",
+    choices: ["การไฟฟ้านครหลวง (กฟน.)", "การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.)", "คณะกรรมการกำกับกิจการพลังงาน (กกพ.)", "สำนักงานนโยบายและแผนพลังงาน (สนพ.)"], answer: 2,
+    explain: "กกพ. (Energy Regulatory Commission) ตาม พ.ร.บ.การประกอบกิจการพลังงาน พ.ศ. 2550 เป็นผู้กำกับอัตราค่าไฟฟ้า รวมถึงพิจารณาค่า Ft" },
+  { id: "mea-09", cat: "mea", q: "ระบบไฟฟ้าแรงต่ำที่จ่ายให้บ้านเรือนทั่วไป (1 เฟส) ในเขต กฟน. มีแรงดันและความถี่มาตรฐานเท่าใด",
+    choices: ["110 V 60 Hz", "220 V 60 Hz", "230 V 50 Hz", "400 V 50 Hz"], answer: 2,
+    explain: "แรงดันมาตรฐาน 230 V (1 เฟส) / 400 V (3 เฟส) ความถี่ 50 Hz (เดิมนิยมเรียก 220/380 V)",
+    why: ["มาตรฐานของสหรัฐฯ/ญี่ปุ่นบางส่วน", "ความถี่ไม่ถูก ไทยใช้ 50 Hz", "ถูกต้อง", "เป็นแรงดันระหว่างสาย (3 เฟส)"] },
+  { id: "mea-10", cat: "mea", q: "แอปพลิเคชันของการไฟฟ้านครหลวงสำหรับดูบิล ชำระค่าไฟ และแจ้งเหตุไฟฟ้าขัดข้อง คือข้อใด",
+    choices: ["MEA Smart Life", "PEA Smart Plus", "ทางรัฐ", "เป๋าตัง"], answer: 0,
+    explain: "MEA Smart Life เป็นแอปของ กฟน.",
+    why: ["ถูกต้อง", "แอปของ กฟภ.", "แอปรวมบริการภาครัฐ", "แอปกระเป๋าเงินของธนาคารกรุงไทย"] },
+  { id: "mea-11", cat: "mea", q: "อัตราค่าไฟฟ้าแบบ TOU (Time of Use) หมายถึงข้อใด",
+    choices: ["อัตราเหมาจ่ายรายเดือน", "อัตราที่คิดตามช่วงเวลาที่ใช้ไฟ (On Peak / Off Peak)", "อัตราที่ยิ่งใช้มากยิ่งแพงขึ้นเป็นขั้น", "อัตราพิเศษสำหรับหน่วยงานราชการ"], answer: 1,
+    explain: "TOU คิดค่าไฟต่างกันตามช่วงเวลา — On Peak (09.00–22.00 น. วันจันทร์–ศุกร์) แพงกว่า Off Peak",
+    why: ["ไม่ใช่", "ถูกต้อง", "คืออัตราก้าวหน้า (อัตราปกติของบ้านอยู่อาศัย)", "ไม่ใช่"] },
+
+  // ---------- กฎหมายที่เกี่ยวข้อง ----------
+  { id: "law-01", cat: "law", q: "พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล (PDPA) ตราขึ้นในปี พ.ศ. ใด",
+    choices: ["2560", "2562", "2565", "2550"], answer: 1,
+    explain: "PDPA คือ พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 และมีผลบังคับใช้เต็มรูปแบบ 1 มิถุนายน 2565",
+    why: ["ไม่ใช่", "ถูกต้อง", "เป็นปีที่บังคับใช้เต็มรูปแบบ ไม่ใช่ปีที่ตรา", "ไม่ใช่"] },
+  { id: "law-02", cat: "law", q: "ตาม PDPA ข้อมูลใดจัดเป็น \"ข้อมูลส่วนบุคคลที่อ่อนไหว\" (Sensitive Data)",
+    choices: ["ชื่อ–นามสกุล", "ที่อยู่", "ข้อมูลสุขภาพ", "เบอร์โทรศัพท์"], answer: 2,
+    explain: "ข้อมูลอ่อนไหว (มาตรา 26) เช่น เชื้อชาติ ความคิดเห็นทางการเมือง ศาสนา ประวัติอาชญากรรม ข้อมูลสุขภาพ ความพิการ ข้อมูลพันธุกรรม และข้อมูลชีวภาพ — ต้องได้รับความยินยอมโดยชัดแจ้ง" },
+  { id: "law-03", cat: "law", q: "ตาม PDPA บุคคลที่ข้อมูลระบุตัวตนถึง เรียกว่าอะไร",
+    choices: ["ผู้ควบคุมข้อมูลส่วนบุคคล", "ผู้ประมวลผลข้อมูลส่วนบุคคล", "เจ้าของข้อมูลส่วนบุคคล", "เจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคล"], answer: 2,
+    explain: "เจ้าของข้อมูลส่วนบุคคล (Data Subject) คือบุคคลที่ข้อมูลนั้นระบุถึง",
+    why: ["Data Controller — ผู้มีอำนาจตัดสินใจเกี่ยวกับการเก็บ/ใช้ข้อมูล", "Data Processor — ผู้ดำเนินการตามคำสั่งของผู้ควบคุม", "ถูกต้อง", "DPO — ผู้ดูแลการปฏิบัติตามกฎหมายในองค์กร"] },
+  { id: "law-04", cat: "law", q: "พ.ร.บ.ข้อมูลข่าวสารของราชการ ตราขึ้นในปี พ.ศ. ใด",
+    choices: ["2535", "2540", "2550", "2562"], answer: 1,
+    explain: "พ.ร.บ.ข้อมูลข่าวสารของราชการ พ.ศ. 2540 — รับรองสิทธิประชาชนในการเข้าถึงข้อมูลข่าวสารของหน่วยงานรัฐ (รวมรัฐวิสาหกิจ)" },
+  { id: "law-05", cat: "law", q: "พ.ร.บ.ว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ ฉบับแรก ประกาศใช้ในปี พ.ศ. ใด",
+    choices: ["2540", "2550", "2560", "2562"], answer: 1,
+    explain: "ฉบับแรกคือ พ.ศ. 2550 และแก้ไขเพิ่มเติม (ฉบับที่ 2) ในปี พ.ศ. 2560",
+    why: ["ไม่ใช่", "ถูกต้อง", "เป็นฉบับแก้ไขเพิ่มเติม (ฉบับที่ 2)", "ปีของ PDPA และ พ.ร.บ.มาตรฐานทางจริยธรรม"] },
+  { id: "law-06", cat: "law", q: "พ.ร.บ.การจัดซื้อจัดจ้างและการบริหารพัสดุภาครัฐ ตราขึ้นในปี พ.ศ. ใด",
+    choices: ["2535", "2550", "2560", "2562"], answer: 2,
+    explain: "พ.ร.บ.การจัดซื้อจัดจ้างและการบริหารพัสดุภาครัฐ พ.ศ. 2560 ใช้กับหน่วยงานรัฐรวมถึงรัฐวิสาหกิจ",
+    why: ["ปีของระเบียบสำนักนายกรัฐมนตรีว่าด้วยการพัสดุ (ฉบับเดิม)", "ไม่ใช่", "ถูกต้อง", "ไม่ใช่"] },
+  { id: "law-07", cat: "law", q: "พนักงานรัฐวิสาหกิจอย่าง กฟน. มีกฎหมายแรงงานสัมพันธ์ฉบับใดใช้บังคับ",
+    choices: ["พ.ร.บ.แรงงานสัมพันธ์ พ.ศ. 2518", "พ.ร.บ.คุ้มครองแรงงาน พ.ศ. 2541", "พ.ร.บ.แรงงานรัฐวิสาหกิจสัมพันธ์ พ.ศ. 2543", "พ.ร.บ.ระเบียบข้าราชการพลเรือน พ.ศ. 2551"], answer: 2,
+    explain: "รัฐวิสาหกิจใช้ พ.ร.บ.แรงงานรัฐวิสาหกิจสัมพันธ์ พ.ศ. 2543 (เช่น สหภาพแรงงานรัฐวิสาหกิจ คณะกรรมการแรงงานสัมพันธ์)",
+    why: ["ใช้กับนายจ้าง–ลูกจ้างภาคเอกชน", "ใช้กับภาคเอกชนเป็นหลัก", "ถูกต้อง", "ใช้กับข้าราชการพลเรือน"] },
+  { id: "law-08", cat: "law", q: "พ.ร.บ.การประกอบกิจการพลังงาน พ.ศ. 2550 จัดตั้งหน่วยงานใดขึ้นเพื่อกำกับดูแลกิจการไฟฟ้าและก๊าซธรรมชาติ",
+    choices: ["กฟผ.", "กกพ.", "กฟน.", "ปตท."], answer: 1,
+    explain: "จัดตั้งคณะกรรมการกำกับกิจการพลังงาน (กกพ.) และสำนักงาน กกพ." },
+  { id: "law-09", cat: "law", q: "พ.ร.บ.มาตรฐานทางจริยธรรม ตราขึ้นในปี พ.ศ. ใด",
+    choices: ["2540", "2560", "2562", "2566"], answer: 2,
+    explain: "พ.ร.บ.มาตรฐานทางจริยธรรม พ.ศ. 2562 — เป็นหลักในการจัดทำประมวลจริยธรรมของเจ้าหน้าที่รัฐ" },
+  { id: "law-10", cat: "law", q: "พ.ร.บ.วิธีปฏิบัติราชการทางปกครอง ตราขึ้นในปี พ.ศ. ใด",
+    choices: ["2539", "2540", "2542", "2550"], answer: 0,
+    explain: "พ.ร.บ.วิธีปฏิบัติราชการทางปกครอง พ.ศ. 2539",
+    why: ["ถูกต้อง", "ปีของ พ.ร.บ.ข้อมูลข่าวสารของราชการ", "ปีของ พ.ร.บ.จัดตั้งศาลปกครองฯ", "ไม่ใช่"] },
+
+  // ---------- ไฟฟ้าพื้นฐาน ----------
+  { id: "elec-01", cat: "elec", q: "ตัวต้านทาน 10 โอห์ม มีกระแสไหลผ่าน 2 แอมแปร์ แรงดันตกคร่อมตัวต้านทานเท่าใด",
+    choices: ["5 V", "12 V", "20 V", "0.2 V"], answer: 2,
+    explain: "กฎของโอห์ม V = I × R = 2 × 10 = 20 V",
+    why: ["เป็น R ÷ I", "เป็น R + I", "ถูกต้อง", "เป็น I ÷ R"] },
+  { id: "elec-02", cat: "elec", q: "ตัวต้านทาน 6 โอห์ม และ 3 โอห์ม ต่อแบบขนาน ความต้านทานรวมเท่าใด",
+    choices: ["9 Ω", "4.5 Ω", "2 Ω", "18 Ω"], answer: 2,
+    explain: "ขนาน 2 ตัว: R = (R1 × R2) ÷ (R1 + R2) = 18 ÷ 9 = 2 Ω (ต่อขนานแล้วค่ารวมน้อยกว่าตัวที่น้อยที่สุดเสมอ)",
+    why: ["เป็นการต่ออนุกรม", "เป็นค่าเฉลี่ย", "ถูกต้อง", "เป็นผลคูณ"] },
+  { id: "elec-03", cat: "elec", q: "เครื่องใช้ไฟฟ้าต่อกับแรงดัน 230 V มีกระแสไหล 5 A ใช้กำลังไฟฟ้าเท่าใด",
+    choices: ["46 W", "1,150 W", "235 W", "2,300 W"], answer: 1,
+    explain: "P = V × I = 230 × 5 = 1,150 W" },
+  { id: "elec-04", cat: "elec", q: "เครื่องปรับอากาศขนาด 1,500 W เปิดวันละ 8 ชั่วโมง เป็นเวลา 30 วัน ใช้พลังงานไฟฟ้ากี่หน่วย",
+    choices: ["45 หน่วย", "240 หน่วย", "360 หน่วย", "450 หน่วย"], answer: 2,
+    explain: "หน่วย = kW × ชั่วโมง = 1.5 × 8 × 30 = 360 kWh (1 หน่วย = 1 kWh)" },
+  { id: "elec-05", cat: "elec", q: "ตามมาตรฐานสีสายไฟฟ้าของไทย (มอก. 11-2553) สายดินต้องใช้สีใด",
+    choices: ["สีฟ้า", "สีน้ำตาล", "สีเขียวแถบเหลือง", "สีดำ"], answer: 2,
+    explain: "สายดิน = เขียวแถบเหลือง",
+    why: ["สายนิวทรัล (N)", "สายเฟส L1 (หรือสายเฟสของระบบ 1 เฟส)", "ถูกต้อง", "สายเฟส L2 (L3 = สีเทา)"] },
+  { id: "elec-06", cat: "elec", q: "เครื่องตัดไฟรั่ว (RCD) ที่ใช้ป้องกันคนถูกไฟดูดในบ้านพักอาศัย ควรมีพิกัดกระแสรั่วไม่เกินเท่าใด",
+    choices: ["10 A", "30 mA", "100 mA", "300 mA"], answer: 1,
+    explain: "ใช้พิกัดกระแสรั่ว (IΔn) ไม่เกิน 30 mA เพื่อป้องกันอันตรายต่อชีวิต",
+    why: ["เป็นหน่วยแอมแปร์ (พิกัดกระแสใช้งาน) ไม่ใช่กระแสรั่ว", "ถูกต้อง", "สูงเกินไปสำหรับป้องกันคน", "ใช้ป้องกันอัคคีภัย ไม่ใช่ป้องกันคน"] },
+  { id: "elec-07", cat: "elec", q: "ระบบไฟฟ้า 3 เฟส แรงดันระหว่างสาย 400 V กระแสสาย 10 A ตัวประกอบกำลัง (pf) = 1 มีกำลังไฟฟ้าประมาณเท่าใด",
+    choices: ["4.0 kW", "6.93 kW", "12 kW", "2.31 kW"], answer: 1,
+    explain: "P = √3 × V_L × I_L × pf = 1.732 × 400 × 10 × 1 ≈ 6,928 W ≈ 6.93 kW",
+    why: ["ลืมคูณ √3", "ถูกต้อง", "คูณ 3 แทน √3", "หาร √3 แทนการคูณ"] },
+  { id: "elec-08", cat: "elec", q: "หม้อแปลงไฟฟ้ามีขดลวดด้านปฐมภูมิ 2,000 รอบ ด้านทุติยภูมิ 40 รอบ ถ้าจ่ายแรงดันด้านปฐมภูมิ 12,000 V แรงดันด้านทุติยภูมิเท่าใด",
+    choices: ["240 V", "600 V", "400 V", "2,400 V"], answer: 0,
+    explain: "Vs = Vp × Ns ÷ Np = 12,000 × 40 ÷ 2,000 = 240 V (อัตราส่วนรอบ 50 : 1)" },
+  { id: "elec-09", cat: "elec", q: "\"1 หน่วย\" ในบิลค่าไฟฟ้า เท่ากับข้อใด",
+    choices: ["1 วัตต์ (W)", "1 กิโลวัตต์ (kW)", "1 กิโลวัตต์-ชั่วโมง (kWh)", "1 กิโลโวลต์-แอมแปร์ (kVA)"], answer: 2,
+    explain: "หน่วยไฟฟ้า = พลังงาน = 1 kWh เช่น เครื่องใช้ 1,000 W เปิด 1 ชั่วโมง",
+    why: ["เป็นหน่วยกำลัง", "เป็นหน่วยกำลัง (ยังไม่คูณเวลา)", "ถูกต้อง", "เป็นหน่วยกำลังไฟฟ้าปรากฏ"] },
+  { id: "elec-10", cat: "elec", q: "เบรกเกอร์ (Circuit Breaker) ในตู้ควบคุมไฟฟ้าภายในบ้านทำหน้าที่หลักอย่างไร",
+    choices: ["ลดแรงดันไฟฟ้าให้เหมาะกับเครื่องใช้", "ตัดวงจรอัตโนมัติเมื่อกระแสเกินหรือลัดวงจร", "เก็บสะสมพลังงานไฟฟ้า", "เพิ่มความถี่ของไฟฟ้า"], answer: 1,
+    explain: "เบรกเกอร์ตัดวงจรเมื่อกระแสเกินพิกัดหรือเกิดลัดวงจร เพื่อป้องกันสายไฟร้อนจนเกิดไฟไหม้",
+    why: ["เป็นหน้าที่ของหม้อแปลง", "ถูกต้อง", "เป็นหน้าที่ของแบตเตอรี่/ตัวเก็บประจุ", "ไม่มีอุปกรณ์ในบ้านทำหน้าที่นี้"] },
+];
+
+// สรุปจำ: { t: หัวข้อ, d: รายละเอียด } — แสดงในแท็บ "สรุปจำ" พร้อมช่องค้นหา
+const FACTS = [
+  { t: "กฟน. ก่อตั้ง", d: "1 สิงหาคม 2501 ตาม พ.ร.บ.การไฟฟ้านครหลวง พ.ศ. 2501" },
+  { t: "กฟน. มาจาก", d: "รวม การไฟฟ้ากรุงเทพ + บริษัทไฟฟ้าสยาม จำกัด" },
+  { t: "สังกัด", d: "กฟน. และ กฟภ. → กระทรวงมหาดไทย · กฟผ. → กระทรวงพลังงาน" },
+  { t: "พื้นที่ให้บริการ กฟน.", d: "กรุงเทพมหานคร นนทบุรี สมุทรปราการ (3 จังหวัด)" },
+  { t: "3 การไฟฟ้า", d: "กฟผ. = ผลิต/ส่ง · กฟน. = จำหน่าย กทม.–นนทบุรี–สมุทรปราการ · กฟภ. = จำหน่ายส่วนภูมิภาค" },
+  { t: "กฟภ. / กฟผ. ก่อตั้ง", d: "กฟภ. 28 ก.ย. 2503 (พ.ร.บ. 2503) · กฟผ. 1 พ.ค. 2512 (พ.ร.บ. 2511)" },
+  { t: "ไฟฟ้าครั้งแรกในไทย", d: "พ.ศ. 2427 สมัยรัชกาลที่ 5 โดยจอมพลเจ้าพระยาสุรศักดิ์มนตรี ที่ศาลาว่าการกลาโหม" },
+  { t: "กกพ.", d: "คณะกรรมการกำกับกิจการพลังงาน ตั้งตาม พ.ร.บ.การประกอบกิจการพลังงาน พ.ศ. 2550 · กำกับอัตราค่าไฟ/ค่า Ft" },
+  { t: "แรงดันมาตรฐาน", d: "1 เฟส 230 V · 3 เฟส 400 V · ความถี่ 50 Hz" },
+  { t: "TOU", d: "Time of Use — On Peak 09.00–22.00 น. จ.–ศ. / ที่เหลือ Off Peak" },
+  { t: "แอป กฟน.", d: "MEA Smart Life (ของ กฟภ. คือ PEA Smart Plus)" },
+  { t: "PDPA", d: "พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 · บังคับใช้เต็มรูปแบบ 1 มิ.ย. 2565" },
+  { t: "PDPA: บทบาท", d: "เจ้าของข้อมูล (Data Subject) · ผู้ควบคุม (Controller) · ผู้ประมวลผล (Processor) · DPO" },
+  { t: "ข้อมูลข่าวสารของราชการ", d: "พ.ร.บ. พ.ศ. 2540" },
+  { t: "วิธีปฏิบัติราชการทางปกครอง", d: "พ.ร.บ. พ.ศ. 2539" },
+  { t: "ความผิดเกี่ยวกับคอมพิวเตอร์", d: "พ.ร.บ. พ.ศ. 2550 · แก้ไข (ฉบับที่ 2) พ.ศ. 2560" },
+  { t: "จัดซื้อจัดจ้างฯ ภาครัฐ", d: "พ.ร.บ. พ.ศ. 2560" },
+  { t: "มาตรฐานทางจริยธรรม", d: "พ.ร.บ. พ.ศ. 2562" },
+  { t: "แรงงานรัฐวิสาหกิจสัมพันธ์", d: "พ.ร.บ. พ.ศ. 2543 (เอกชนใช้ พ.ร.บ.แรงงานสัมพันธ์ 2518)" },
+  { t: "กฎของโอห์ม / กำลัง", d: "V = IR · P = VI = I²R · 3 เฟส P = √3 V I cosθ" },
+  { t: "ตัวต้านทาน", d: "อนุกรม R = R1 + R2 · ขนาน 2 ตัว R = R1R2 / (R1 + R2)" },
+  { t: "หน่วยไฟฟ้า", d: "1 หน่วย = 1 kWh = 1,000 W × 1 ชั่วโมง" },
+  { t: "สีสายไฟ (มอก. 11-2553)", d: "L1 น้ำตาล · L2 ดำ · L3 เทา · N ฟ้า · สายดิน เขียวแถบเหลือง" },
+  { t: "เครื่องตัดไฟรั่ว", d: "ป้องกันคน: กระแสรั่วไม่เกิน 30 mA" },
+  { t: "หม้อแปลง", d: "Vp / Vs = Np / Ns" },
+];
+
+/* =====================================================================
+   2) ตรวจคลังโจทย์อัตโนมัติ — ถ้าเพิ่มโจทย์ผิดรูปแบบ จะแจ้งใน Console (F12)
+   ===================================================================== */
+(function validateBank() {
+  const ids = new Set();
+  QUESTIONS.forEach(q => {
+    const tag = `โจทย์ ${q.id}:`;
+    console.assert(!ids.has(q.id), tag, "id ซ้ำ"); ids.add(q.id);
+    console.assert(q.cat in CATEGORIES, tag, "cat ไม่มีใน CATEGORIES");
+    console.assert(q.q && q.explain, tag, "ต้องมี q และ explain");
+    console.assert(q.choices.length >= 3 && q.choices.length <= 4, tag, "ต้องมี 3–4 ตัวเลือก");
+    console.assert(!q.why || q.why.length === q.choices.length, tag, "why ต้องมีจำนวนเท่ากับ choices");
+    console.assert(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.choices.length, tag, "answer อยู่นอกช่วงตัวเลือก");
+  });
+  Object.keys(CATEGORIES).forEach(c => console.assert(Object.values(PARTS).flat().includes(c), `หมวด ${c} ไม่อยู่ใน PARTS`));
+})();
+
+/* =====================================================================
+   3) บันทึกข้อมูล (localStorage) — ใช้ key แยกจากเว็บ TOEIC
+   ===================================================================== */
+const STORE_KEY = "mea-exam-v1";
+function loadStore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (s && Array.isArray(s.history) && s.wrong) return s;
+  } catch (e) { /* ข้อมูลเสีย → เริ่มใหม่ */ }
+  return { history: [], wrong: {} };   // wrong: { questionId: จำนวนครั้งที่ผิด }
+}
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); }
+  catch (e) { console.warn("บันทึกไม่สำเร็จ (โหมดส่วนตัว/พื้นที่เต็ม)", e); }
+}
+let store = loadStore();
+
+/* =====================================================================
+   4) แอป
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const LETTERS = ["ก", "ข", "ค", "ง"];
+const fmt = sec => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const byId = id => QUESTIONS.find(q => q.id === id);
+const short = cat => (CATEGORIES[cat] || cat).split(" · ")[0];
+const partOf = q => Object.keys(PARTS).find(p => PARTS[p].includes(q.cat));
+const GROUP_NAMES = { all: "ทุกหมวด", ...PART_NAMES };
+const enCls = q => q.cat === "eng" ? " en" : "";
+// word = คำตอบที่จะเติมในช่อง ------- (ส่งมาเฉพาะหลังตอบ) · โจทย์ที่ไม่มีช่องว่างแสดงตามเดิม
+const stem = (q, word) => q.q.replace("-------", word
+  ? `<span class="blank filled">${word}</span>`
+  : `<span class="blank" aria-label="ช่องว่าง">&nbsp;</span>`);
+
+const settings = { cat: "all", count: 10, limit: 0 };   // limit = วินาทีต่อข้อ (0 = ไม่จำกัด)
+let quiz = null, timerId = null;
+
+function show(screen) {
+  document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== screen);
+  const navKey = screen === "quiz" || screen === "result" ? "home" : screen;
+  document.querySelectorAll("[data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === navKey ? "page" : "false"));
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
+  if (quiz && !quiz.done && !confirm("ออกจากการทำข้อสอบ? ความคืบหน้าข้อนี้จะไม่ถูกบันทึก")) return;
+  stopTimer(); quiz = null;
+  ({ home: renderHome, facts: renderFacts, stats: renderStats })[b.dataset.nav]();
+}));
+
+/* ---------- หน้าแรก: ตั้งค่าการฝึก ---------- */
+function renderHome() {
+  const chip = (group, val, label) =>
+    `<button class="chip" data-set="${group}" data-val="${val}" aria-pressed="${settings[group] == val}">${label}</button>`;
+  const count = c => QUESTIONS.filter(q => q.cat === c).length;
+  const partChips = p => chip("cat", p, `${PART_NAMES[p]} ทั้งหมด`) + PARTS[p].map(c => chip("cat", c, `${short(c)} (${count(c)})`)).join("");
+  const h = store.history, last = h[h.length - 1];
+  const wrongCount = Object.keys(store.wrong).filter(byId).length;
+  $("home").innerHTML = `
+    <h1>เก็งข้อสอบ การไฟฟ้านครหลวง</h1>
+    <p class="sub">ฝึกทำข้อสอบแนวความรู้ทั่วไปและความรู้เฉพาะ กฟน. — เฉลยพร้อมวิธีคิดทันทีหลังตอบ</p>
+    <div class="tiles" style="margin-bottom:14px">
+      <div class="tile"><b>${QUESTIONS.length}</b><span>โจทย์ทั้งหมด</span></div>
+      <div class="tile"><b>${h.length}</b><span>ครั้งที่ฝึก</span></div>
+      <div class="tile"><b>${last ? Math.round(last.score / last.total * 100) + "%" : "–"}</b><span>ครั้งล่าสุด</span></div>
+    </div>
+    <div class="card">
+      <span class="field-label">หมวดที่ต้องการฝึก</span>
+      <div class="chips">${chip("cat", "all", "ทุกหมวด (คละ)")}</div>
+      <div class="field-sub">ภาคความรู้ทั่วไป</div>
+      <div class="chips">${partChips("general")}</div>
+      <div class="field-sub">ภาคความรู้เฉพาะ / เกี่ยวกับองค์กร</div>
+      <div class="chips">${partChips("special")}</div>
+      <span class="field-label">จำนวนข้อ</span>
+      <div class="chips">${chip("count", 10, "10 ข้อ")}${chip("count", 20, "20 ข้อ")}${chip("count", 0, "ทั้งหมด")}</div>
+      <span class="field-label">จับเวลาต่อข้อ</span>
+      <div class="chips">${chip("limit", 0, "ไม่จำกัด (นับเวลาขึ้น)")}${chip("limit", 90, "90 วินาที")}${chip("limit", 60, "60 วินาที (เสมือนสอบจริง)")}</div>
+    </div>
+    <button class="btn primary block" id="startBtn">เริ่มทำข้อสอบ ▸</button>
+    ${wrongCount ? `<button class="btn block" style="margin-top:10px" id="reviewBtn">ทวนเฉพาะข้อที่เคยตอบผิด (${wrongCount} ข้อ)</button>` : ""}
+    <p class="muted" style="font-size:.85rem;margin-top:14px">หมายเหตุ: เป็นแนวข้อสอบเก็ง ไม่ใช่ข้อสอบจริง — ขอบเขตวิชาที่สอบจริงขึ้นกับตำแหน่ง ควรตรวจสอบจากประกาศรับสมัครของ กฟน. ทุกครั้ง</p>`;
+  $("home").querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => {
+    settings[b.dataset.set] = isNaN(b.dataset.val) ? b.dataset.val : +b.dataset.val;
+    renderHome();
+  }));
+  $("startBtn").onclick = () => {
+    const c = settings.cat;
+    const pool = QUESTIONS.filter(q => c === "all" || c === partOf(q) || c === q.cat);
+    startQuiz(shuffle(pool).slice(0, settings.count || undefined));
+  };
+  if (wrongCount) $("reviewBtn").onclick = () => startQuiz(shuffle(QUESTIONS.filter(q => store.wrong[q.id])));
+  show("home");
+}
+
+/* ---------- โหมดทำข้อสอบ ---------- */
+// สลับลำดับตัวเลือกทุกครั้ง (พร้อม why) ไม่ให้จำตำแหน่งคำตอบได้
+const mixChoices = q => {
+  const o = shuffle(q.choices.map((_, i) => i));
+  return { ...q, choices: o.map(i => q.choices[i]), why: q.why && o.map(i => q.why[i]), answer: o.indexOf(q.answer) };
+};
+function startQuiz(list) {
+  if (!list.length) return alert("ไม่มีโจทย์ในหมวดนี้");
+  list = list.map(mixChoices);
+  quiz = { list, i: 0, answers: [], start: Date.now(), qStart: 0, picked: null, limit: settings.limit, done: false };
+  renderQuestion();
+  show("quiz");
+}
+
+function renderQuestion() {
+  const q = quiz.list[quiz.i], n = quiz.list.length;
+  quiz.picked = null; quiz.qStart = Date.now();
+  $("quiz").innerHTML = `
+    <div class="qbar">
+      <div><b>ข้อ ${quiz.i + 1}</b> <span class="muted">/ ${n}</span> &nbsp;<span class="tag">${short(q.cat)}</span></div>
+      <div class="timers" aria-label="เวลา">
+        <span>รวม <b id="tTotal">00:00</b></span>
+        <span id="tQ"></span>
+      </div>
+    </div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${quiz.i}"><i style="width:${quiz.i / n * 100}%"></i></div>
+    <div class="card">${q.p ? `<span class="passage">${q.p}</span>` : ""}<p class="sentence${enCls(q)}" id="sentence">${stem(q)}</p></div>
+    <div class="choices" role="group" aria-label="ตัวเลือก">
+      ${q.choices.map((c, i) => `<button class="choice" data-i="${i}"><span class="letter">${LETTERS[i]}</span><span class="${enCls(q)}">${c}</span></button>`).join("")}
+    </div>
+    <div id="feedback" aria-live="polite"></div>
+    <p class="kbd-hint">คีย์ลัด: กด 1–${q.choices.length} เพื่อเลือกคำตอบ · Enter เพื่อไปข้อต่อไป</p>`;
+  $("quiz").querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => pick(+b.dataset.i)));
+  startTimer();
+}
+
+function startTimer() {
+  stopTimer(); tick();
+  timerId = setInterval(tick, 250);
+}
+function stopTimer() { clearInterval(timerId); timerId = null; }
+function tick() {
+  if (!quiz) return;
+  const now = Date.now(), qSec = Math.floor((now - quiz.qStart) / 1000);
+  $("tTotal").textContent = fmt(Math.floor((now - quiz.start) / 1000));
+  if (quiz.picked !== null) return;                  // ตอบแล้ว หยุดนับเวลาข้อนี้
+  if (quiz.limit) {
+    const left = Math.max(0, quiz.limit - qSec);
+    $("tQ").innerHTML = `เหลือ <b class="${left <= 10 ? "warn" : ""}">${left} วิ</b>`;
+    if (left === 0) pick(-1);                         // หมดเวลา = ตอบผิด
+  } else {
+    $("tQ").innerHTML = `ข้อนี้ <b>${fmt(qSec)}</b>`;
+  }
+}
+
+function pick(i) {
+  if (quiz.picked !== null) return;
+  const q = quiz.list[quiz.i], ok = i === q.answer;
+  quiz.picked = i;
+  quiz.answers.push({ id: q.id, picked: i, ok, sec: Math.round((Date.now() - quiz.qStart) / 1000) });
+
+  $("quiz").querySelectorAll(".choice").forEach((b, j) => {
+    b.disabled = true;
+    if (j === q.answer) b.classList.add("correct");
+    else if (j === i) b.classList.add("wrong");
+  });
+  $("sentence").innerHTML = stem(q, q.choices[q.answer]);
+
+  const title = ok ? "✓ ถูกต้อง!" : i === -1 ? "⏱ หมดเวลา" : "✗ ยังไม่ถูก";
+  const last = quiz.i === quiz.list.length - 1;
+  $("feedback").innerHTML = `
+    <div class="feedback ${ok ? "ok" : "bad"}">
+      <h3>${title}</h3>
+      ${ok ? "" : `<div>คำตอบที่ถูกคือ <b>(${LETTERS[q.answer]}) <span class="${enCls(q)}">${q.choices[q.answer]}</span></b></div>`}
+      <div style="margin-top:6px"><b>คำอธิบาย:</b> ${q.explain}</div>
+      ${q.why ? `<ul class="why">${q.why.map((w, j) => `<li><b>(${LETTERS[j]}) <span class="${enCls(q)}">${q.choices[j]}</span></b> — ${w}</li>`).join("")}</ul>` : ""}
+    </div>
+    <div class="next-wrap"><button class="btn primary block" id="nextBtn">${last ? "ดูสรุปผลคะแนน" : "ข้อต่อไป ▸"}</button></div>`;
+  $("nextBtn").onclick = next;
+  $("nextBtn").focus({ preventScroll: true });
+  tick();
+}
+
+function next() {
+  if (quiz.i < quiz.list.length - 1) { quiz.i++; renderQuestion(); window.scrollTo(0, 0); }
+  else finish();
+}
+
+document.addEventListener("keydown", e => {
+  if (!quiz || quiz.done || $("quiz").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest("button") && (e.key === "Enter" || e.key === " ")) return; // ให้ปุ่มที่โฟกัสทำงานเอง
+  const n = quiz.list[quiz.i].choices.length, idx = "1234".indexOf(e.key);
+  if (quiz.picked === null && idx >= 0 && idx < n) pick(idx);
+  else if (quiz.picked !== null && (e.key === "Enter" || e.key === "ArrowRight")) { e.preventDefault(); next(); }
+});
+
+/* ---------- สรุปผล ---------- */
+function finish() {
+  stopTimer();
+  quiz.done = true;
+  const totalSec = Math.round((Date.now() - quiz.start) / 1000);
+  const score = quiz.answers.filter(a => a.ok).length;
+  const parts = {};   // { general: [ถูก, ทั้งหมด], special: [ถูก, ทั้งหมด] }
+  quiz.answers.forEach(a => {
+    const p = partOf(byId(a.id));
+    parts[p] = parts[p] || [0, 0];
+    parts[p][0] += a.ok ? 1 : 0; parts[p][1]++;
+    if (a.ok) delete store.wrong[a.id];             // ตอบถูกแล้ว ถือว่าทวนผ่าน
+    else store.wrong[a.id] = (store.wrong[a.id] || 0) + 1;
+  });
+  store.history.push({ t: Date.now(), cat: settings.cat, score, total: quiz.list.length, sec: totalSec, parts });
+  store.history = store.history.slice(-50);
+  saveStore();
+  renderResult(score, totalSec, parts);
+}
+
+const partTiles = parts => Object.entries(parts).map(([p, [s, t]]) =>
+  `<div class="tile"><b>${s}/${t}</b><span>${PART_NAMES[p]} · ${Math.round(s / t * 100)}%</span></div>`).join("");
+
+function renderResult(score, totalSec, parts) {
+  const total = quiz.list.length, pct = Math.round(score / total * 100);
+  const wrong = quiz.answers.filter(a => !a.ok);
+  const msg = pct >= 90 ? "ยอดเยี่ยม! พร้อมสอบจริงแล้ว" : pct >= 70 ? "ดีมาก ทวนข้อที่ผิดอีกนิด" : pct >= 50 ? "พอใช้ ลองทวนคำอธิบายแล้วทำใหม่" : "ไม่เป็นไร ค่อย ๆ ฝึกไปทีละหมวด";
+  $("result").innerHTML = `
+    <h1>สรุปผลคะแนน</h1>
+    <div class="card score-ring">
+      <div class="big">${score} / ${total}</div>
+      <div class="pct">ถูกต้อง ${pct}%</div>
+      <div class="muted" style="margin-top:6px">${msg}</div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><b>${fmt(totalSec)}</b><span>เวลารวม</span></div>
+      <div class="tile"><b>${Math.round(totalSec / total)} วิ</b><span>เฉลี่ยต่อข้อ</span></div>
+      <div class="tile"><b>${wrong.length}</b><span>ข้อที่ผิด</span></div>
+    </div>
+    <h2>แยกตามภาค</h2>
+    <div class="grid2">${partTiles(parts)}</div>
+    <div class="grid2" style="margin-top:14px">
+      <button class="btn primary" id="againBtn">ทำชุดใหม่</button>
+      <button class="btn" id="retryWrongBtn" ${wrong.length ? "" : "disabled"}>ทำข้อที่ผิดอีกครั้ง</button>
+    </div>
+    <h2>${wrong.length ? "ข้อที่ทำผิด — ทวนซ้ำ" : "ไม่มีข้อผิดเลย 🎉"}</h2>
+    ${wrong.map(a => {
+      const q = quiz.list.find(x => x.id === a.id);   // ใช้ลำดับตัวเลือกเดียวกับที่ทำ
+      return `<div class="card review-item">
+        <span class="tag">${short(q.cat)}</span>
+        <p class="sentence${enCls(q)}" style="font-size:1.02rem;margin-top:8px">${stem(q, q.choices[q.answer])}</p>
+        <div class="ans">คุณตอบ: <b style="color:var(--bad)">${a.picked === -1 ? "หมดเวลา" : `(${LETTERS[a.picked]}) ${q.choices[a.picked]}`}</b>
+          · เฉลย: <b style="color:var(--ok)">(${LETTERS[q.answer]}) ${q.choices[q.answer]}</b></div>
+        <div class="muted" style="font-size:.95rem">${q.explain}</div>
+      </div>`;
+    }).join("")}`;
+  $("againBtn").onclick = () => { quiz = null; renderHome(); };
+  $("retryWrongBtn").onclick = () => startQuiz(wrong.map(a => byId(a.id)));
+  show("result");
+}
+
+/* ---------- สรุปจำ ---------- */
+function renderFacts() {
+  $("facts").innerHTML = `
+    <h1>สรุปจำก่อนสอบ</h1>
+    <p class="sub">${FACTS.length} หัวข้อที่ออกบ่อย — ข้อมูลองค์กร กฎหมาย และสูตรไฟฟ้า</p>
+    <input class="search" id="fq" type="search" placeholder="ค้นหา เช่น PDPA, 2562, โอห์ม…" aria-label="ค้นหาสรุปจำ">
+    <div class="vgrid" id="flist"></div>`;
+  const draw = term => {
+    term = term.trim().toLowerCase();
+    $("flist").innerHTML = FACTS.filter(f => !term || (f.t + " " + f.d).toLowerCase().includes(term)).map(f => `
+      <div class="card vcard"><div class="w">${f.t}</div><div>${f.d}</div></div>`).join("")
+      || `<p class="muted">ไม่พบหัวข้อที่ค้นหา</p>`;
+  };
+  $("fq").addEventListener("input", e => draw(e.target.value));
+  draw("");
+  show("facts");
+}
+
+/* ---------- สถิติ ---------- */
+function renderStats() {
+  const h = store.history;
+  const pcts = h.map(r => r.score / r.total * 100);
+  const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0;
+  const best = pcts.length ? Math.round(Math.max(...pcts)) : 0;
+  const partSum = {};
+  h.forEach(r => Object.entries(r.parts || {}).forEach(([p, [s, t]]) => {
+    partSum[p] = partSum[p] || [0, 0]; partSum[p][0] += s; partSum[p][1] += t;
+  }));
+  const wrongIds = Object.keys(store.wrong).filter(byId).sort((a, b) => store.wrong[b] - store.wrong[a]);
+  const catName = c => GROUP_NAMES[c] || short(c);
+  $("stats").innerHTML = `
+    <h1>สถิติของฉัน</h1>
+    <p class="sub">บันทึกไว้ในเบราว์เซอร์เครื่องนี้ (localStorage)</p>
+    <div class="tiles">
+      <div class="tile"><b>${h.length}</b><span>ครั้งที่ฝึก</span></div>
+      <div class="tile"><b>${h.length ? avg + "%" : "–"}</b><span>คะแนนเฉลี่ย</span></div>
+      <div class="tile"><b>${h.length ? best + "%" : "–"}</b><span>ดีที่สุด</span></div>
+    </div>
+    ${Object.keys(partSum).length ? `<h2>ความแม่นยำสะสมแยกภาค</h2><div class="grid2">${partTiles(partSum)}</div>` : ""}
+    <h2>ประวัติล่าสุด</h2>
+    <div class="card">${h.length ? `<ul class="list">${h.slice(-10).reverse().map(r => `
+      <li><span>${new Date(r.t).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" })}<br><span class="muted">${catName(r.cat)} · ${fmt(r.sec)}</span></span>
+      <b>${r.score}/${r.total} (${Math.round(r.score / r.total * 100)}%)</b></li>`).join("")}</ul>` : `<p class="muted" style="margin:0">ยังไม่มีประวัติ ลองทำข้อสอบชุดแรกดูสิ</p>`}</div>
+    <h2>ข้อที่เคยตอบผิด (${wrongIds.length})</h2>
+    <div class="card">${wrongIds.length ? `<ul class="list">${wrongIds.map(id => {
+      const q = byId(id);
+      return `<li><span><span class="tag">${short(q.cat)}</span><br><span class="${enCls(q)}">${stem(q)}</span></span><span class="muted" style="white-space:nowrap">ผิด ${store.wrong[id]} ครั้ง</span></li>`;
+    }).join("")}</ul>
+      <button class="btn primary block" id="statReview" style="margin-top:12px">ทวนข้อเหล่านี้</button>` : `<p class="muted" style="margin:0">ยังไม่มีข้อที่ผิดค้างอยู่</p>`}</div>
+    <button class="btn block" id="resetBtn" style="margin-top:8px;color:var(--bad)">ล้างสถิติทั้งหมด</button>`;
+  if (wrongIds.length) $("statReview").onclick = () => startQuiz(shuffle(wrongIds.map(byId)));
+  $("resetBtn").onclick = () => {
+    if (!confirm("ลบประวัติและข้อที่ผิดทั้งหมด? ย้อนกลับไม่ได้")) return;
+    store = { history: [], wrong: {} }; saveStore(); renderStats();
+  };
+  show("stats");
+}
+
+renderHome();
+</script>
+</body>
+</html>
