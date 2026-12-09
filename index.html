@@ -156,6 +156,20 @@
   .choice .hidden-text { color: var(--muted); font-size: .9rem; }
   .note { font-size: .85rem; color: var(--bad); margin: 8px 0 0; }
   .field-sub { font-size: .8rem; color: var(--muted); margin: 10px 0 6px; }
+  /* กล่อง "อธิบายแบบละเอียด" */
+  .more { margin-top: 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .more summary { cursor: pointer; padding: 12px 40px 12px 14px; min-height: 48px; font-weight: 600; list-style: none; position: relative; }
+  .more summary::-webkit-details-marker { display: none; }
+  .more summary::after { content: "▾"; position: absolute; right: 14px; top: 12px; transition: transform .2s; }
+  .more[open] summary::after { transform: rotate(180deg); }
+  .more-body { padding: 0 14px 14px; font-size: .95rem; }
+  .lesson h4 { margin: 2px 0 6px; font-size: 1rem; color: var(--accent); line-height: 1.4; }
+  .lesson > ul:not(.exs) { margin: 0 0 4px; padding-left: 1.2em; }
+  .ex-label { font-weight: 600; margin: 12px 0 6px; }
+  .exs { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .exs li { background: #f6f7fa; border-radius: 8px; padding: 8px 10px; line-height: 1.55; }
+  .exs li.is-ans { background: var(--ok-bg); }
+  .tip { background: var(--accent-bg); border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
   .group-qs { margin: 0 0 12px; padding-left: 1.4em; font-size: .95rem; color: var(--muted); }
   .group-qs li { margin-bottom: 2px; }
   .group-qs li.cur { color: var(--ink); font-weight: 600; }
@@ -842,6 +856,472 @@ const CONVERSATIONS = {
   },
 };
 
+/* บทเรียนสำหรับมือใหม่ — แสดงในปุ่ม "อธิบายแบบละเอียด" ของทุกข้อที่อ้าง lesson เดียวกัน
+   { title, points: [ข้อความ], examples: [[อังกฤษ, แปลไทย]], tip: เคล็ดลับจำง่าย }            */
+const LESSONS = {
+  "adv-adj": { title: "Adverb (กริยาวิเศษณ์) ขยาย Adjective (คำคุณศัพท์)",
+    points: ["Adjective = คำบอกลักษณะ เช่น successful (สำเร็จ), cheap (ถูก), big (ใหญ่)",
+             "Adverb = คำที่ขยายคำอื่นที่ไม่ใช่คำนาม ส่วนใหญ่ลงท้ายด้วย -ly เช่น really, extremely, surprisingly",
+             "ถ้าช่องว่างอยู่หน้า Adjective → เลือกคำที่ลงท้ายด้วย -ly"],
+    examples: [["The room is extremely clean.", "ห้องสะอาดมาก ๆ (extremely ขยาย clean)"],
+               ["The test was surprisingly easy.", "ข้อสอบง่ายอย่างไม่น่าเชื่อ"]],
+    tip: "___ + Adjective → เลือก -ly" },
+  "adj-noun": { title: "Adjective (คำคุณศัพท์) วางหน้าคำนาม",
+    points: ["คำนาม (Noun) = ชื่อคน สัตว์ สิ่งของ เช่น presentation, car, idea",
+             "Adjective บอกลักษณะของคำนาม และวางไว้หน้าคำนาม: a + (very) + Adjective + Noun",
+             "คำลงท้ายที่มักเป็น Adjective: -ive, -ful, -able, -al, -ous"],
+    examples: [["a useful book", "หนังสือที่มีประโยชน์"], ["a very creative design", "งานออกแบบที่สร้างสรรค์มาก"]],
+    tip: "a/an/the + ___ + คำนาม → เลือก Adjective" },
+  "prep-noun": { title: "หลังคำบุพบท (Preposition) ต้องเป็นคำนาม",
+    points: ["Preposition = คำเล็ก ๆ บอกความสัมพันธ์ เช่น for, of, in, on, at, with, about",
+             "หลังคำเหล่านี้ต้องเป็นคำนาม (หรือ V-ing) ห้ามเป็นกริยาธรรมดา",
+             "คำลงท้ายที่มักเป็นคำนาม: -tion, -sion, -ment, -ance, -ness, -al (approval, arrival)"],
+    examples: [["Thank you for your help.", "ขอบคุณสำหรับความช่วยเหลือ"], ["We are waiting for approval.", "เรากำลังรอการอนุมัติ"]],
+    tip: "for/of/in/with + ___ → เลือกคำนาม" },
+  "adv-verb": { title: "Adverb ขยายกริยา (บอกว่าทำ 'อย่างไร')",
+    points: ["กริยา (Verb) = คำแสดงการกระทำ เช่น increase, speak, work",
+             "Adverb บอกว่าการกระทำเกิดขึ้น 'อย่างไร' มักวางหลังกริยา (หรือหลังกรรม)",
+             "ถ้าประโยคครบแล้ว (มีประธาน + กริยา) และช่องว่างอยู่ต่อท้าย → มักเป็น Adverb"],
+    examples: [["Sales increased quickly.", "ยอดขายเพิ่มขึ้นอย่างรวดเร็ว"], ["Please drive carefully.", "กรุณาขับรถอย่างระมัดระวัง"]],
+    tip: "กริยา + ___ → เลือก -ly" },
+  "noun-person": { title: "คำนาม 'คน' กับคำนาม 'สิ่งของ'",
+    points: ["คำตระกูลเดียวกันมักมีทั้งคำนามที่เป็นคนและที่เป็นสิ่งของ",
+             "ลงท้าย -ant, -ent, -er, -or, -ist มักเป็น 'คน' เช่น applicant, manager, assistant",
+             "ลงท้าย -tion, -ment มักเป็น 'สิ่งของ/การกระทำ' เช่น application, payment",
+             "ดูว่าคำนามนั้น 'ทำกริยา' ได้จริงไหม — คนสมัครงานได้ แต่ใบสมัครสมัครเองไม่ได้"],
+    examples: [["The applicant sent an application.", "ผู้สมัครส่งใบสมัคร"], ["The consultant gave us advice.", "ที่ปรึกษาให้คำแนะนำเรา"]],
+    tip: "ถามตัวเองว่า 'ใครเป็นคนทำ' → ต้องเป็นคำนามคน" },
+  "future-perfect": { title: "Future Perfect (will have + V3) — จะเสร็จแล้วก่อนเวลาในอนาคต",
+    points: ["ใช้พูดว่า 'ถึงเวลานั้นในอนาคต สิ่งนี้จะทำเสร็จไปแล้ว'",
+             "คำสัญญาณ: By the time ..., By next Monday, By the end of ...",
+             "หลัง By the time ใช้ Present Simple (arrives) แม้จะหมายถึงอนาคต"],
+    examples: [["By 5 p.m., I will have finished the report.", "ภายในห้าโมงเย็น ฉันจะทำรายงานเสร็จแล้ว"],
+               ["By the time you arrive, we will have left.", "กว่าคุณจะมาถึง เราก็ออกไปแล้ว"]],
+    tip: "By + เวลาในอนาคต → will have + V3" },
+  "present-perfect": { title: "Present Perfect (have/has + V3) — เริ่มในอดีต ต่อเนื่องถึงตอนนี้",
+    points: ["ใช้กับเรื่องที่เริ่มในอดีตและยังเป็นอยู่ถึงปัจจุบัน",
+             "since + จุดเริ่มต้น (since 2015, since Monday) | for + ระยะเวลา (for three years)",
+             "ประธานเอกพจน์ (he, she, it, ชื่อคน) ใช้ has | ประธานพหูพจน์, I, you ใช้ have"],
+    examples: [["She has lived in Bangkok since 2020.", "เธออาศัยในกรุงเทพฯ ตั้งแต่ปี 2020 (ตอนนี้ยังอยู่)"],
+               ["They have worked here for five years.", "พวกเขาทำงานที่นี่มาห้าปีแล้ว"]],
+    tip: "เห็น since/for + ยังต่อเนื่อง → have/has + V3" },
+  "passive-past": { title: "Passive (ถูกกระทำ) + คำบอกเวลาในอดีต",
+    points: ["Passive = ประธาน 'ถูก' กระทำ โครงสร้าง: be + V3 (was sent = ถูกส่ง)",
+             "สิ่งของ เอกสาร สินค้า ทำอะไรเองไม่ได้ จึงมักใช้ Passive",
+             "มีคำบอกเวลาอดีตชัดเจน (yesterday, last week, in 2020) → ใช้ was/were + V3 ห้ามใช้ has been"],
+    examples: [["The email was sent yesterday.", "อีเมลถูกส่งไปเมื่อวาน"], ["The office is cleaned every day.", "สำนักงานถูกทำความสะอาดทุกวัน (ปัจจุบัน)"]],
+    tip: "ของ + ถูกทำ + yesterday → was/were + V3" },
+  "if-1": { title: "If ประโยคเงื่อนไขแบบที่ 1 (เป็นไปได้จริงในอนาคต)",
+    points: ["โครงสร้าง: If + Present Simple, will + V1",
+             "แม้จะพูดถึงอนาคต แต่หลัง If ห้ามใช้ will",
+             "กฎเดียวกันใช้กับ when, before, after, as soon as, until ที่พูดถึงอนาคต"],
+    examples: [["If it rains, we will stay home.", "ถ้าฝนตก เราจะอยู่บ้าน"], ["When the manager arrives, we will start.", "เมื่อผู้จัดการมาถึง เราจะเริ่ม"]],
+    tip: "If ___ ..., will ... → ช่องหลัง If ใช้ปัจจุบัน" },
+  "present-continuous": { title: "Present Continuous (is/am/are + V-ing) — กำลังทำอยู่",
+    points: ["ใช้กับสิ่งที่กำลังเกิดขึ้นตอนนี้หรือช่วงนี้",
+             "คำสัญญาณ: now, currently, at the moment, right now, these days",
+             "ประธานพหูพจน์ใช้ are | เอกพจน์ใช้ is | I ใช้ am"],
+    examples: [["We are currently hiring new staff.", "ขณะนี้เรากำลังรับพนักงานใหม่"], ["She is talking on the phone right now.", "ตอนนี้เธอกำลังคุยโทรศัพท์"]],
+    tip: "now/currently → is/are + V-ing" },
+  "prep-vs-conj": { title: "คำเชื่อม (ตามด้วยประโยค) vs คำบุพบท (ตามด้วยคำนาม)",
+    points: ["บางคู่ความหมายเหมือนกัน แต่ไวยากรณ์ต่างกัน — ดูว่าหลังช่องว่างมีกริยาไหม",
+             "ตามด้วยประโยค (มีกริยา): because, although, though, while",
+             "ตามด้วยคำนาม (ไม่มีกริยา): because of, due to, despite, in spite of",
+             "ขั้นตอน: 1) ดูความหมาย — เหตุผล หรือ ขัดแย้ง  2) ดูว่าหลังช่องเป็นประโยคหรือคำนาม"],
+    examples: [["Because it rained, the event was canceled.", "เพราะฝนตก งานจึงถูกยกเลิก (it rained = ประโยค)"],
+               ["Because of the rain, the event was canceled.", "เพราะฝน งานจึงถูกยกเลิก (the rain = คำนาม)"],
+               ["Although it was expensive, I bought it. / Despite the price, I bought it.", "แม้จะแพง ฉันก็ซื้อ"]],
+    tip: "มีกริยาตามหลัง → because/although | ไม่มีกริยา → because of/due to/despite" },
+  "by-until": { title: "by vs until — กำหนดส่ง vs ทำต่อเนื่องจนถึง",
+    points: ["by + เวลา = ไม่เกินเวลานั้น (deadline) ใช้กับสิ่งที่ทำให้เสร็จครั้งเดียว: submit, finish, arrive",
+             "until + เวลา = ทำต่อเนื่องไปจนถึงเวลานั้น: wait, stay, work, be open",
+             "since = ตั้งแต่ (จุดเริ่มต้นในอดีต) | during = ระหว่าง (+ ชื่อช่วงเวลา/เหตุการณ์)"],
+    examples: [["Please submit it by Friday.", "กรุณาส่งภายในวันศุกร์"], ["The store is open until 9 p.m.", "ร้านเปิดจนถึงสามทุ่ม"]],
+    tip: "ส่ง/เสร็จ → by | รอ/เปิด/อยู่ → until" },
+  "condition-conj": { title: "คำเชื่อมแสดงเงื่อนไข",
+    points: ["if = ถ้า", "as long as / provided (that) = ตราบใดที่ / โดยมีเงื่อนไขว่า", "unless = ถ้าไม่ (= if not)",
+             "ทุกคำต้องตามด้วยประโยค (มีประธาน + กริยา)"],
+    examples: [["You can go out as long as you finish your work.", "ออกไปได้ ตราบใดที่ทำงานเสร็จ"],
+               ["You can't enter unless you have a ticket.", "เข้าไม่ได้ ถ้าไม่มีตั๋ว"]],
+    tip: "แปลดูว่าประโยคต้องการ 'ถ้า' หรือ 'ถ้าไม่'" },
+  "for-since": { title: "for vs since vs during vs within",
+    points: ["for + ระยะเวลา (มีตัวเลข): for three months, for 2 years",
+             "since + จุดเริ่มต้น: since March, since 2019, since last week",
+             "during + ชื่อช่วงเวลา/เหตุการณ์: during the meeting, during summer",
+             "within = ภายใน (ไม่เกิน): finish within 3 days"],
+    examples: [["I have studied English for ten years.", "ฉันเรียนภาษาอังกฤษมาสิบปี"],
+               ["I have studied English since 2015.", "ฉันเรียนภาษาอังกฤษตั้งแต่ปี 2015"],
+               ["Please be quiet during the meeting.", "กรุณาเงียบระหว่างประชุม"]],
+    tip: "มีตัวเลขบอกความยาว → for | บอกจุดเริ่ม → since" },
+  "transitive": { title: "กริยาที่ต้องมีกรรม vs กริยาที่ไม่มีกรรม",
+    points: ["บางกริยาต้องมีกรรม (สิ่งที่ถูกกระทำ) ตามหลังทันที เช่น present the results, streamline the process",
+             "บางกริยาไม่มีกรรม หรือต้องมีบุพบทคั่นก่อน เช่น arrive (at), occur, comply with, adhere to",
+             "ถ้าหลังช่องว่างเป็นคำนามที่เป็นกรรมเลย → เลือกกริยาที่มีกรรมได้และความหมายเข้ากัน"],
+    examples: [["She will present the plan.", "เธอจะนำเสนอแผน (the plan = กรรม)"],
+               ["We arrived at the hotel.", "เรามาถึงโรงแรม (arrive ต้องมี at)"],
+               ["All staff must comply with the rules.", "พนักงานทุกคนต้องปฏิบัติตามกฎ"]],
+    tip: "กริยา + คำนามทันที → ต้องเป็นกริยาที่มีกรรมได้" },
+  "collocation": { title: "คู่คำ (Collocation) — คำที่มักใช้คู่กันเป็นชุด",
+    points: ["ภาษาอังกฤษมีคำที่มักอยู่ด้วยกันเสมอ แปลตรงตัวอาจไม่ช่วย ต้องจำเป็นชุด",
+             "TOEIC ชอบออกคู่คำธุรกิจ เช่น proof of purchase, relevant experience, highly recommended, in accordance with",
+             "เคล็ดลับ: จดศัพท์เป็นวลี ไม่จดเป็นคำเดี่ยว"],
+    examples: [["proof of purchase", "หลักฐานการซื้อ"], ["relevant experience", "ประสบการณ์ที่เกี่ยวข้อง"],
+               ["highly recommended", "แนะนำอย่างยิ่ง"], ["in accordance with the policy", "เป็นไปตามนโยบาย"]],
+    tip: "อ่านคำรอบช่องว่าง แล้วถามว่า 'เคยเห็นคู่นี้ไหม'" },
+  "out-of": { title: "สำนวน out of ...",
+    points: ["out of stock = สินค้าหมด", "out of order = เสีย ใช้งานไม่ได้", "out of date = ล้าสมัย / หมดอายุ",
+             "out of the office = ไม่อยู่ออฟฟิศ"],
+    examples: [["The printer is out of order.", "เครื่องพิมพ์เสีย"], ["This size is out of stock.", "ไซซ์นี้หมด"],
+               ["Mr. Kim is out of the office today.", "วันนี้คุณคิมไม่อยู่ออฟฟิศ"]],
+    tip: "ของขายดีจนหมด → stock | เครื่องเสีย → order" },
+  "biz-money": { title: "ศัพท์เรื่องเงินในบริษัท อย่าสับสน",
+    points: ["benefits = สวัสดิการพนักงาน (ประกัน วันลา โบนัส)", "salary / wage = เงินเดือน / ค่าจ้าง",
+             "revenue = รายได้ทั้งหมดของบริษัท | profit = กำไร (รายได้ − ค่าใช้จ่าย)", "deposit = เงินฝาก / เงินมัดจำ"],
+    examples: [["The job offers good benefits.", "งานนี้มีสวัสดิการดี"], ["Revenue was high, but profit was low.", "รายได้สูง แต่กำไรต่ำ"],
+               ["Please pay a deposit to book the room.", "กรุณาจ่ายมัดจำเพื่อจองห้อง"]],
+    tip: "สิ่งที่บริษัท 'ให้พนักงาน' นอกจากเงินเดือน → benefits" },
+  "relative": { title: "who / whose / whom / which — คำเชื่อมขยายคำนาม",
+    points: ["who = คนที่... (ตามด้วยกริยา): the man who works here",
+             "which / that = สิ่งที่... (ใช้กับสิ่งของ): the car which is red",
+             "whose = ...ของเขา/ของมัน (ตามด้วยคำนาม): the woman whose car is red",
+             "whom = คนที่ (ทำหน้าที่กรรม): the man whom I met"],
+    examples: [["The employee who won the award is Ms. Lee.", "พนักงานที่ได้รางวัลคือคุณลี"],
+               ["The employee whose idea won is Ms. Lee.", "พนักงานที่ไอเดียของเธอชนะคือคุณลี"],
+               ["The report which you sent was useful.", "รายงานที่คุณส่งมามีประโยชน์"]],
+    tip: "หลังช่องเป็นคำนาม → whose | เป็นกริยา → who (คน) / which (ของ)" },
+  "comparative": { title: "ขยายขั้นกว่า (higher, bigger, more expensive)",
+    points: ["ขั้นกว่า = เปรียบเทียบ 2 อย่าง: high → higher, expensive → more expensive",
+             "จะบอกว่า '...กว่ามาก' ใช้ much / far / even / significantly + ขั้นกว่า",
+             "ห้ามใช้ very กับขั้นกว่า และห้ามซ้อน more + -er"],
+    examples: [["This phone is much cheaper.", "โทรศัพท์เครื่องนี้ถูกกว่ามาก"], ["Sales were far better than last year.", "ยอดขายดีกว่าปีที่แล้วมาก"],
+               ["✗ very cheaper  ✗ more cheaper", "ผิดทั้งคู่"]],
+    tip: "___ + คำ -er / more ... → much / far / even" },
+  "ed-ing": { title: "-ed กับ -ing: 'รู้สึก' vs 'ทำให้รู้สึก'",
+    points: ["-ed = คนที่รู้สึก: interested (สนใจ), bored (เบื่อ), excited (ตื่นเต้น)",
+             "-ing = สิ่งที่ทำให้รู้สึก: interesting (น่าสนใจ), boring (น่าเบื่อ)",
+             "Employees interested in ... = Employees (who are) interested in ... — ย่อ who are ออกได้"],
+    examples: [["I am interested in the job.", "ฉันสนใจงานนี้"], ["The job is interesting.", "งานนี้น่าสนใจ"],
+               ["People interested in the course should call us.", "ผู้ที่สนใจคอร์สควรโทรหาเรา"]],
+    tip: "คน + รู้สึก → -ed | สิ่งของ + น่า... → -ing" },
+  "subjunctive": { title: "suggest / recommend / request that + กริยารูปฐาน (Subjunctive)",
+    points: ["หลังคำที่แปลว่า แนะนำ/ขอร้อง/ยืนกราน (suggest, recommend, request, insist, require) + that",
+             "กริยาที่ตามมาใช้รูปฐาน ไม่เติม s และไม่ใช้ is/was: he go, she be",
+             "ถ้าเป็นการถูกกระทำ ใช้ be + V3"],
+    examples: [["The doctor suggested that he rest.", "หมอแนะนำให้เขาพักผ่อน (ไม่ใช่ rests)"],
+               ["We request that the form be signed.", "เราขอให้เซ็นแบบฟอร์ม"]],
+    tip: "recommend/suggest that + ประธาน + ___ → V1 หรือ be + V3" },
+  "past-perfect": { title: "Past Perfect (had + V3 / had been + V-ing) — อดีตที่เกิดก่อนอีกอดีต",
+    points: ["มีเหตุการณ์อดีต 2 อย่าง อันที่เกิดก่อนใช้ had + V3",
+             "ถ้าเน้นว่าทำต่อเนื่องมานาน (for 10 years) ก่อนอีกเหตุการณ์ → had been + V-ing",
+             "คำสัญญาณ: when + อดีต, before + อดีต, by the time + อดีต"],
+    examples: [["When I arrived, the meeting had started.", "ตอนฉันมาถึง ประชุมเริ่มไปแล้ว"],
+               ["She had been working there for 5 years when she quit.", "เธอทำงานที่นั่นมา 5 ปีตอนที่ลาออก"]],
+    tip: "for + ระยะเวลา ... when + อดีต → had been + V-ing" },
+  "inversion": { title: "Should you ... = If you ... (ละ If แบบภาษาทางการ)",
+    points: ["จดหมายธุรกิจชอบละ If แล้วย้าย Should ขึ้นหน้าประโยค",
+             "Should you need help = If you need help (หากท่านต้องการความช่วยเหลือ)",
+             "ทำนองเดียวกัน: Had I known = If I had known"],
+    examples: [["Should you have any questions, please call us.", "หากมีคำถาม โปรดโทรหาเรา"],
+               ["Should the flight be delayed, we will inform you.", "หากเที่ยวบินล่าช้า เราจะแจ้งให้ทราบ"]],
+    tip: "ช่องต้นประโยค + you + V1 ..., please ... → Should" },
+  "paired-conj": { title: "คำเชื่อมแบบคู่ ต้องจับคู่ให้ถูก",
+    points: ["both A and B = ทั้ง A และ B", "either A or B = A หรือ B อย่างใดอย่างหนึ่ง",
+             "neither A nor B = ไม่ทั้ง A และ B", "not only A but also B = ไม่เพียง A แต่ยัง B ด้วย"],
+    examples: [["She speaks both English and Thai.", "เธอพูดได้ทั้งอังกฤษและไทย"], ["You can pay either by cash or by card.", "จ่ายด้วยเงินสดหรือบัตรก็ได้"],
+               ["He neither called nor emailed.", "เขาไม่โทรและไม่อีเมลมาเลย"]],
+    tip: "หาคำคู่ในประโยค: and → both | or → either | nor → neither" },
+
+  // ---------- Listening ----------
+  "p2-wh": { title: "Part 2: ฟังคำแรกของคำถามให้ดี",
+    points: ["คำแรก (Wh-word) บอกว่าผู้ถามต้องการข้อมูลแบบไหน",
+             "When → เวลา | Where → สถานที่ | Who → คน | Why → เหตุผล | How many → จำนวน | How → วิธี",
+             "คำถาม Wh- ห้ามตอบ Yes/No — ตัวเลือกที่ขึ้นต้นด้วย Yes/No ตัดทิ้งได้เลย",
+             "กับดักยอดนิยม: ตัวเลือกที่มีคำซ้ำหรือเสียงคล้ายคำในคำถาม มักผิด"],
+    examples: [["When is the meeting? → At 3 o'clock.", "ประชุมกี่โมง → บ่ายสามโมง"],
+               ["Who called? → Mr. Tanaka from sales.", "ใครโทรมา → คุณทานากะฝ่ายขาย"],
+               ["Why is he late? → His train was delayed.", "ทำไมเขาสาย → รถไฟล่าช้า"]],
+    tip: "จับคำแรกให้ได้ แล้วตัดตัวเลือกที่ตอบผิดประเภทออก" },
+  "p2-offer": { title: "Part 2: คำถามเสนอ / ขอร้อง / ชวน",
+    points: ["Would you like me to...? / Shall I...? = เสนอช่วย", "Could you...? / Can you...? = ขอร้อง",
+             "Why don't we...? / How about...? = ชวน / แนะนำ",
+             "คำตอบที่ถูกมักเป็นการตอบรับ (Sure, Thanks, That would be great) หรือปฏิเสธอย่างสุภาพ"],
+    examples: [["Shall I open the window? → Yes, please.", "ให้เปิดหน้าต่างไหม → เปิดเลยค่ะ"],
+               ["Could you send me the file? → Sure, I'll do it now.", "ส่งไฟล์ให้หน่อยได้ไหม → ได้ เดี๋ยวส่งเลย"]],
+    tip: "ได้ยิน Would you like / Could you / Why don't → หาคำตอบรับหรือปฏิเสธ" },
+  "p2-tag": { title: "Part 2: คำถามขอยืนยัน (..., haven't you? / Isn't ...?)",
+    points: ["ผู้ถามคิดว่ารู้คำตอบอยู่แล้ว แค่อยากยืนยัน",
+             "ตอบ Yes/No + ข้อมูลเพิ่มได้ หรือแก้ข้อมูลไปเลยโดยไม่ต้องมี Yes/No ก็ได้",
+             "ระวังกับดักคำซ้ำ / เสียงคล้าย เหมือนคำถามแบบอื่น"],
+    examples: [["You sent the email, didn't you? → Yes, this morning.", "คุณส่งอีเมลแล้วใช่ไหม → ใช่ เมื่อเช้านี้"],
+               ["Isn't the store open today? → It closes on Sundays.", "ร้านไม่เปิดวันนี้เหรอ → ร้านปิดทุกวันอาทิตย์"]],
+    tip: "คำตอบที่ยืนยันหรือแก้ข้อมูล 'เรื่องเดียวกัน' คือคำตอบที่ถูก" },
+  "p2-indirect": { title: "Part 2 ระดับยาก: คำตอบอ้อม",
+    points: ["ข้อสอบจริงมักไม่ตอบตรง ๆ แต่ฟังแล้วเข้าใจได้ เหมือนคนคุยกันจริง",
+             "เช่น ถาม Where แต่ตอบว่า 'ถามคุณ A สิ' หรือถาม A or B แต่ตอบเหตุผลที่ช่วยเลือก",
+             "วิธีคิด: ถ้าคนจริงตอบแบบนี้ บทสนทนาไปต่อได้ไหม?",
+             "ตัวเลือกที่มีคำซ้ำ หรือตอบตรงประเภทแต่ผิดเรื่อง มักเป็นกับดัก"],
+    examples: [["Where's the projector? → Kim borrowed it this morning.", "โปรเจกเตอร์อยู่ไหน → คิมยืมไปเมื่อเช้า (ไม่บอกที่ แต่ตอบได้)"],
+               ["Coffee or tea? → I'm fine, thanks.", "กาแฟหรือชา → ไม่เป็นไร ขอบคุณ (ไม่เอาทั้งคู่)"],
+               ["The copier is broken. → I'll call the technician.", "เครื่องถ่ายเอกสารเสีย → เดี๋ยวโทรเรียกช่าง"]],
+    tip: "ถามตัวเอง: 'ถ้าเพื่อนตอบแบบนี้ เข้าใจไหม?' ถ้าเข้าใจ = ถูก" },
+  "p3-purpose": { title: "Part 3: คำถามหัวข้อ / จุดประสงค์ (Why is ... calling? What are they discussing?)",
+    points: ["คำตอบมักอยู่ใน 1–2 ประโยคแรกของบทสนทนา ตั้งใจฟังช่วงต้นให้ดี",
+             "คำตอบมักเปลี่ยนคำ (paraphrase) เช่น 'it still hasn't come' → 'a delivery that has not arrived'"],
+    examples: [["I'm calling about my order... → To ask about an order", "โทรมาเรื่องคำสั่งซื้อ → เพื่อสอบถามเรื่องคำสั่งซื้อ"]],
+    tip: "คำถามแรกของชุด มักตอบได้จากต้นบท" },
+  "p3-suggest": { title: "Part 3: คำถาม 'แนะนำ / ขอให้ทำอะไร'",
+    points: ["ฟังวลีแนะนำ: Why don't you...?, You should..., How about...?, I suggest...",
+             "ฟังวลีขอร้อง: Could you...?, Can you...?, Please...",
+             "ดูให้ดีว่า 'ใคร' แนะนำ หรือขอให้ 'ใคร' ทำ ให้ตรงกับคำถาม"],
+    examples: [["Why don't you ask Tom? → Ask a coworker for help", "ลองถามทอมสิ → ขอความช่วยเหลือจากเพื่อนร่วมงาน"],
+               ["Priya, could you call the printer? → Contact a printing company", "พรียา ช่วยโทรหาโรงพิมพ์หน่อย"]],
+    tip: "suggest / ask → ฟัง Why don't you / Could you" },
+  "p3-place": { title: "Part 3: คำถามสถานที่ (Where most likely ...?)",
+    points: ["บทสนทนามักไม่บอกตรง ๆ ต้องเดาจากคำศัพท์หลายคำรวมกัน",
+             "เช่น reservation + check in + key card → โรงแรม | boarding pass + gate → สนามบิน",
+             "ระวังคำเดียวที่หลอก เช่น ได้ยิน breakfast ไม่ได้แปลว่าอยู่ร้านอาหาร"],
+    examples: [["prescription, pharmacist, medicine → pharmacy", "ใบสั่งยา เภสัชกร ยา → ร้านขายยา"]],
+    tip: "รวบรวมคำใบ้อย่างน้อย 2–3 คำก่อนตัดสิน" },
+  "p3-next": { title: "Part 3: คำถาม 'จะทำอะไรต่อ'",
+    points: ["คำตอบมักอยู่ช่วงท้ายบทสนทนา",
+             "ฟังรูป I'll..., I'm going to..., Let me... = สิ่งที่ผู้พูดจะทำ",
+             "ระวัง: ดูว่าคำถามถามถึงผู้ชายหรือผู้หญิง — กับดักคือสิ่งที่อีกคนจะทำ"],
+    examples: [["W: I'll call maintenance.  M: I'll tell the team.", "ถ้าถามว่าผู้ชายจะทำอะไร → แจ้งทีม (ไม่ใช่โทรหาช่าง)"]],
+    tip: "ฟัง I'll ... ช่วงท้าย และจับให้ถูกว่าใครพูด" },
+  "p3-detail": { title: "Part 3: คำถามรายละเอียด (What problem...? What caused...?)",
+    points: ["อ่านคำถามก่อนฟัง จะรู้ว่าต้องตั้งใจฟังหาข้อมูลอะไร",
+             "คำตอบที่ถูกมักใช้คำต่างจากที่ได้ยิน (paraphrase) เช่น ran out of → no longer in stock",
+             "ตัวเลือกที่มีคำเหมือนที่ได้ยินเป๊ะ ๆ บางครั้งเป็นกับดัก"],
+    examples: [["'mainly because of our new online store' → A new online store", "สาเหตุหลักมาจากร้านออนไลน์ใหม่"],
+               ["'the supplier ran out of the model' → An item is no longer in stock", "ซัพพลายเออร์ไม่มีรุ่นนั้นแล้ว = ของหมด"]],
+    tip: "อ่านคำถามล่วงหน้า + จำคำ paraphrase ที่พบบ่อย" },
+  "p3-who": { title: "Part 3: ผู้พูดเป็นใคร / พูดถึงตำแหน่งอะไร",
+    points: ["ฟังการแนะนำตัวต้นบท เช่น 'it's Elena from accounting'",
+             "ฟังคำบอกหน้าที่ เช่น 'our department ordered...', 'reviewing the applications for...'",
+             "ระวัง: ทักษะหรือสิ่งที่พูดถึง ไม่ใช่ชื่อตำแหน่งเสมอไป"],
+    examples: [["Hi, it's Mark from IT. → He works in the IT department", "สวัสดี มาร์กจากฝ่ายไอทีนะ"]],
+    tip: "ประโยคแนะนำตัวต้นบท = คำตอบ" },
+  "p3-graphic": { title: "Part 3: Look at the graphic (คำถามประกอบตาราง/กราฟ)",
+    points: ["ก่อนฟัง: ดูตารางว่ามีข้อมูลอะไรบ้าง (ชื่อ จำนวน ราคา)",
+             "ตัวเลือกมักเป็นข้อมูลคอลัมน์หนึ่ง (ราคา) แต่เสียงจะพูดถึงอีกคอลัมน์ (จำนวนคน)",
+             "จับข้อมูลจากเสียง แล้วไปหาแถวที่ตรงในตาราง"],
+    examples: [["ได้ยิน 'about thirty-five employees' → ดูคอลัมน์ Capacity → ห้องที่จุ 40 คน → ราคา $250", ""]],
+    tip: "เสียงพูดถึงคอลัมน์หนึ่ง คำตอบอยู่อีกคอลัมน์" },
+  "p3-implied": { title: "Part 3: ทำไมผู้พูดถึงพูดว่า '...' (ความหมายแฝง)",
+    points: ["ไม่ใช่การแปลตรงตัว ต้องดูว่าพูดเพื่อ 'สื่ออะไร' ในบริบทนั้น",
+             "ฟังประโยคก่อนหน้า (ปัญหาคืออะไร) และประโยคถัดไป (อีกฝ่ายตอบรับอย่างไร)",
+             "คำตอบมักเป็น: เสนอทางแก้, แสดงความกังวล, ปฏิเสธอย่างสุภาพ, ให้กำลังใจ"],
+    examples: [["A: The printer's broken.  B: There's another one on the third floor.", "B ไม่ได้แค่บอกข้อมูล แต่ 'แนะนำ' ให้ไปใช้อีกเครื่อง"]],
+    tip: "ดูประโยคก่อนและหลัง แล้วถามว่า 'พูดเพื่ออะไร'" },
+};
+
+/* รายละเอียดเพิ่มต่อข้อ (ผูกด้วย id ของโจทย์)
+   lesson : key ใน LESSONS
+   ex     : ตัวอย่างประโยคที่ทำให้ "ตัวเลือกนั้น" เป็นคำตอบที่ถูก เรียงตาม A–D: [อังกฤษ, แปลไทย]
+            (Part 2 = คำถามที่ตัวเลือกนั้นจะเป็นคำตอบที่ถูก)                                    */
+const DETAILS = {
+  "pos-01": { lesson: "adv-adj", ex: [
+    ["The party was a big surprise.", "งานเลี้ยงเป็นเรื่องเซอร์ไพรส์ — หลัง a big ต้องเป็นคำนาม"],
+    ["I was surprised by the news.", "ฉันประหลาดใจกับข่าว — คนรู้สึก ใช้ -ed"],
+    ["The results were surprising.", "ผลลัพธ์น่าประหลาดใจ — สิ่งที่ทำให้รู้สึก ใช้ -ing"],
+    ["The new phone is surprisingly cheap.", "มือถือรุ่นใหม่ถูกอย่างน่าประหลาดใจ — -ly ขยาย cheap"]] },
+  "pos-02": { lesson: "adj-noun", ex: [
+    ["Please inform us of any changes.", "กรุณาแจ้งเราหากมีการเปลี่ยนแปลง — กริยาหลัง Please"],
+    ["This is an informative website.", "เว็บนี้ให้ข้อมูลดี — Adjective หน้าคำนาม"],
+    ["We need more information.", "เราต้องการข้อมูลเพิ่ม — คำนามหลัง more"],
+    ["He spoke informatively about the market.", "เขาพูดเรื่องตลาดได้ให้ข้อมูลดี — ขยายกริยา spoke"]] },
+  "pos-03": { lesson: "prep-noun", ex: [
+    ["The manager will approve the budget.", "ผู้จัดการจะอนุมัติงบ — หลัง will ใช้กริยาช่อง 1"],
+    ["The budget was approved yesterday.", "งบได้รับอนุมัติเมื่อวาน — was + V3"],
+    ["The plan needs final approval.", "แผนต้องได้รับการอนุมัติขั้นสุดท้าย — คำนาม"],
+    ["She nodded approvingly.", "เธอพยักหน้าอย่างเห็นด้วย — ขยายกริยา nodded"]] },
+  "pos-04": { lesson: "adv-verb", ex: [
+    ["There was a significant increase in sales.", "ยอดขายเพิ่มขึ้นอย่างมาก — Adjective หน้าคำนาม increase"],
+    ["Do you understand the significance of this data?", "เข้าใจความสำคัญของข้อมูลนี้ไหม — คำนามหลัง the"],
+    ["A red light signifies danger.", "ไฟแดงหมายถึงอันตราย — กริยาหลักของประโยค"],
+    ["Costs dropped significantly last year.", "ต้นทุนลดลงอย่างมากเมื่อปีที่แล้ว — ขยายกริยา dropped"]] },
+  "pos-05": { lesson: "noun-person", ex: [
+    ["Ten applicants came for interviews.", "ผู้สมัครสิบคนมาสัมภาษณ์ — คนเป็นผู้กระทำ"],
+    ["We received fifty applications.", "เราได้รับใบสมัครห้าสิบใบ — สิ่งของที่ถูกรับ"],
+    ["You can apply online.", "คุณสมัครออนไลน์ได้ — กริยาหลัง can"],
+    ["This rule is applicable to all staff.", "กฎนี้ใช้กับพนักงานทุกคน — Adjective หลัง is"]] },
+  "tense-01": { lesson: "future-perfect", ex: [
+    ["We prepare the room every morning.", "เราเตรียมห้องทุกเช้า — กิจวัตร"],
+    ["By Friday, we will have finished the project.", "ภายในวันศุกร์ เราจะทำโปรเจกต์เสร็จแล้ว"],
+    ["We prepared the room yesterday.", "เราเตรียมห้องเมื่อวาน — อดีตระบุเวลา"],
+    ["We have already prepared the room.", "เราเตรียมห้องเรียบร้อยแล้ว — เพิ่งเสร็จ ส่งผลถึงตอนนี้"]] },
+  "tense-02": { lesson: "present-perfect", ex: [
+    ["Mr. Lee works in the sales department.", "คุณลีทำงานฝ่ายขาย — ความจริงทั่วไป"],
+    ["Mr. Lee is working from home today.", "วันนี้คุณลีทำงานจากบ้าน — เฉพาะช่วงนี้"],
+    ["Ms. Kim has managed the team since 2018.", "คุณคิมดูแลทีมมาตั้งแต่ปี 2018"],
+    ["Mr. Lee worked here from 2010 to 2015.", "คุณลีเคยทำงานที่นี่ช่วงปี 2010–2015 — จบไปแล้ว"]] },
+  "tense-03": { lesson: "passive-past", ex: [
+    ["The newsletter is sent every Monday.", "จดหมายข่าวถูกส่งทุกวันจันทร์ — เป็นประจำ"],
+    ["The invoice was sent last Friday.", "ใบแจ้งหนี้ถูกส่งไปเมื่อวันศุกร์ที่แล้ว"],
+    ["Your order has just been sent.", "คำสั่งซื้อของคุณเพิ่งถูกส่ง — ไม่ระบุเวลาในอดีต"],
+    ["The package will be sent tomorrow.", "พัสดุจะถูกส่งพรุ่งนี้"]] },
+  "tense-04": { lesson: "if-1", ex: [
+    ["If the weather is nice, we will eat outside.", "ถ้าอากาศดี เราจะกินข้างนอก"],
+    ["The budget will be approved next week.", "งบจะได้รับอนุมัติสัปดาห์หน้า — ประโยคธรรมดาที่ไม่มี If"],
+    ["If the budget were bigger, we would hire more staff.", "ถ้างบมากกว่านี้ เราคงจ้างคนเพิ่ม — เรื่องสมมติ ใช้คู่กับ would"],
+    ["The manager has approved the budget.", "ผู้จัดการอนุมัติงบแล้ว — has + V3 แบบผู้กระทำ"]] },
+  "tense-05": { lesson: "present-continuous", ex: [
+    ["Our technicians investigate every complaint.", "ช่างของเราตรวจสอบทุกข้อร้องเรียน — เป็นประจำ"],
+    ["Right now, they are fixing the server.", "ตอนนี้พวกเขากำลังซ่อมเซิร์ฟเวอร์"],
+    ["They investigated the problem last week.", "พวกเขาตรวจสอบปัญหาเมื่อสัปดาห์ที่แล้ว"],
+    ["They have investigated the problem and found the cause.", "ตรวจสอบเสร็จแล้วและพบสาเหตุ"]] },
+  "prep-01": { lesson: "prep-vs-conj", ex: [
+    ["The event was postponed because it rained heavily.", "งานถูกเลื่อนเพราะฝนตกหนัก — ตามด้วยประโยค"],
+    ["The flight was delayed due to fog.", "เที่ยวบินล่าช้าเนื่องจากหมอก — ตามด้วยคำนาม"],
+    ["Although it rained, the event continued.", "แม้ฝนตก งานก็ยังดำเนินต่อ — ขัดแย้ง + ประโยค"],
+    ["Despite the rain, the event continued.", "แม้มีฝน งานก็ยังดำเนินต่อ — ขัดแย้ง + คำนาม"]] },
+  "prep-02": { lesson: "prep-vs-conj", ex: [
+    ["Although prices increased, sales remained strong.", "แม้ราคาเพิ่ม ยอดขายยังดี — ตามด้วยประโยค"],
+    ["Despite the bad weather, many people came.", "แม้อากาศแย่ ก็มีคนมาเยอะ"],
+    ["Because of the price increase, sales fell.", "เพราะราคาขึ้น ยอดขายจึงตก — บอกเหตุผล"],
+    ["Prices increased. However, sales remained strong.", "ราคาขึ้น อย่างไรก็ตามยอดขายยังดี — เชื่อมสองประโยคที่แยกกัน"]] },
+  "prep-03": { lesson: "by-until", ex: [
+    ["Please reply by Monday.", "กรุณาตอบกลับภายในวันจันทร์"],
+    ["The office is closed until next week.", "สำนักงานปิดจนถึงสัปดาห์หน้า — ต่อเนื่อง"],
+    ["I have worked here since January.", "ฉันทำงานที่นี่ตั้งแต่มกราคม"],
+    ["Phones must be off during the meeting.", "ต้องปิดโทรศัพท์ระหว่างประชุม"]] },
+  "prep-04": { lesson: "condition-conj", ex: [
+    ["You cannot return items unless you have a receipt.", "คืนของไม่ได้ ถ้าไม่มีใบเสร็จ"],
+    ["You can borrow my car as long as you drive carefully.", "ยืมรถได้ ตราบใดที่ขับอย่างระวัง"],
+    ["Despite the high price, customers loved it.", "แม้ราคาสูง ลูกค้าก็ชอบ — ตามด้วยคำนาม"],
+    ["In spite of the delay, we finished on time.", "แม้มีความล่าช้า เราก็เสร็จทันเวลา — ตามด้วยคำนาม"]] },
+  "prep-05": { lesson: "for-since", ex: [
+    ["She has worked on the project since March.", "เธอทำโปรเจกต์ตั้งแต่มีนาคม — จุดเริ่มต้น"],
+    ["He has lived here for ten years.", "เขาอยู่ที่นี่มาสิบปี — ระยะเวลา"],
+    ["She worked on the project during the summer.", "เธอทำโปรเจกต์ช่วงหน้าร้อน — ชื่อช่วงเวลา"],
+    ["The project must be finished within three months.", "ต้องทำให้เสร็จภายในสามเดือน — ไม่เกิน"]] },
+  "vocab-01": { lesson: "transitive", ex: [
+    ["She will present her ideas to the board.", "เธอจะนำเสนอไอเดียต่อบอร์ด"],
+    ["All managers must attend the meeting.", "ผู้จัดการทุกคนต้องเข้าร่วมประชุม — attend + งาน/การประชุม"],
+    ["The team will arrive at the hotel at noon.", "ทีมจะมาถึงโรงแรมตอนเที่ยง — arrive at + สถานที่"],
+    ["The accident occurred last night.", "อุบัติเหตุเกิดขึ้นเมื่อคืน — ไม่มีกรรม"]] },
+  "vocab-02": { lesson: "collocation", ex: [
+    ["You need proof of address to open an account.", "ต้องมีหลักฐานที่อยู่เพื่อเปิดบัญชี"],
+    ["What is the reason for the delay?", "เหตุผลของความล่าช้าคืออะไร — reason for"],
+    ["Rising sales are a good sign.", "ยอดขายที่เพิ่มขึ้นเป็นสัญญาณที่ดี"],
+    ["Heavy rain was the cause of the flood.", "ฝนหนักเป็นสาเหตุของน้ำท่วม — cause of"]] },
+  "vocab-03": { lesson: "out-of", ex: [
+    ["The elevator is out of order.", "ลิฟต์เสีย"],
+    ["Sorry, this item is out of stock.", "ขออภัย สินค้านี้หมด"],
+    ["This information is out of date.", "ข้อมูลนี้ล้าสมัยแล้ว"],
+    ["Delivery is free of charge.", "ส่งฟรี — ใช้ free of charge ไม่ใช่ out of"]] },
+  "vocab-04": { lesson: "biz-money", ex: [
+    ["Benefits include health insurance and paid leave.", "สวัสดิการมีประกันสุขภาพและวันลาที่ได้รับค่าจ้าง"],
+    ["The company's profits rose by 10%.", "กำไรของบริษัทเพิ่มขึ้น 10%"],
+    ["Online revenues now exceed store sales.", "รายได้ออนไลน์สูงกว่ายอดขายหน้าร้านแล้ว"],
+    ["A deposit is required to reserve the room.", "ต้องจ่ายมัดจำเพื่อจองห้อง"]] },
+  "vocab-05": { lesson: "collocation", ex: [
+    ["Please include all relevant documents.", "กรุณาแนบเอกสารที่เกี่ยวข้องทั้งหมด"],
+    ["The eventual winner was announced in May.", "ผู้ชนะในท้ายที่สุดประกาศในเดือนพฤษภาคม"],
+    ["He is a frequent customer at our store.", "เขาเป็นลูกค้าที่มาบ่อยของร้าน"],
+    ["We hired temporary staff for the holiday season.", "เราจ้างพนักงานชั่วคราวช่วงเทศกาล"]] },
+  "pos-11": { lesson: "relative", ex: [
+    ["The employee who saves the most money will win.", "พนักงานที่ประหยัดเงินได้มากที่สุดจะชนะ — who + กริยา"],
+    ["I met a client whose company is in Japan.", "ฉันพบลูกค้าที่บริษัทของเขาอยู่ญี่ปุ่น"],
+    ["The candidate whom we interviewed was excellent.", "ผู้สมัครที่เราสัมภาษณ์ยอดเยี่ยม — ทำหน้าที่กรรม"],
+    ["The proposal which saves the most money will win.", "ข้อเสนอที่ประหยัดเงินได้มากที่สุดจะชนะ — สิ่งของ"]] },
+  "pos-12": { lesson: "comparative", ex: [
+    ["Sales were very high this quarter.", "ยอดขายไตรมาสนี้สูงมาก — very + คำปกติ (ไม่ใช่ขั้นกว่า)"],
+    ["This model is much faster than the old one.", "รุ่นนี้เร็วกว่ารุ่นเก่ามาก"],
+    ["This plan is more expensive than that one.", "แผนนี้แพงกว่าแผนนั้น — more + คำยาว"],
+    ["This is the most popular product.", "นี่คือสินค้าที่ได้รับความนิยมที่สุด — ขั้นสุด"]] },
+  "pos-13": { lesson: "ed-ing", ex: [
+    ["There is a lot of interest in the new product.", "มีคนสนใจสินค้าใหม่มาก — คำนาม"],
+    ["The workshop was very interesting.", "เวิร์กช็อปน่าสนใจมาก — สิ่งที่ทำให้สนใจ"],
+    ["Anyone interested in the job should apply.", "ใครที่สนใจงานนี้ควรสมัคร"],
+    ["Marketing interests me a lot.", "การตลาดทำให้ฉันสนใจมาก — กริยา เติม s เพราะประธานเอกพจน์"]] },
+  "tense-11": { lesson: "subjunctive", ex: [
+    ["The meeting is postponed until further notice.", "การประชุมถูกเลื่อนจนกว่าจะแจ้งอีกครั้ง — ประโยคธรรมดา"],
+    ["They requested that the meeting be postponed.", "พวกเขาขอให้เลื่อนการประชุม"],
+    ["The meeting was postponed yesterday.", "การประชุมถูกเลื่อนเมื่อวาน"],
+    ["We will postpone the meeting.", "เราจะเลื่อนการประชุม — คนเป็นผู้เลื่อน"]] },
+  "tense-12": { lesson: "past-perfect", ex: [
+    ["Ms. Ruiz has managed the office since 2015.", "คุณรุยซ์บริหารสำนักงานตั้งแต่ปี 2015 — ปัจจุบันยังทำอยู่"],
+    ["He had been waiting for an hour when the bus came.", "เขารอมาหนึ่งชั่วโมงตอนที่รถเมล์มา"],
+    ["Ms. Ruiz is managing the project this month.", "เดือนนี้คุณรุยซ์กำลังดูแลโปรเจกต์"],
+    ["By next year, she will have managed the office for ten years.", "พอถึงปีหน้า เธอจะบริหารสำนักงานครบสิบปี"]] },
+  "prep-11": { lesson: "inversion", ex: [
+    ["Should you have questions, please call us.", "หากมีคำถาม โปรดโทรหาเรา"],
+    ["Unless you need help, please wait here.", "ถ้าไม่ต้องการความช่วยเหลือ โปรดรอที่นี่"],
+    ["Whether you need help or not, please sign in.", "ไม่ว่าจะต้องการความช่วยเหลือหรือไม่ โปรดลงชื่อ"],
+    ["In case of fire, use the stairs.", "กรณีเกิดไฟไหม้ ให้ใช้บันได — ตามด้วยคำนาม"]] },
+  "prep-12": { lesson: "paired-conj", ex: [
+    ["You need either a passport or an ID card.", "ต้องมีพาสปอร์ตหรือบัตรประชาชนอย่างใดอย่างหนึ่ง"],
+    ["The job requires neither a degree nor experience.", "งานนี้ไม่ต้องการทั้งปริญญาและประสบการณ์"],
+    ["The job requires both a degree and experience.", "งานนี้ต้องการทั้งปริญญาและประสบการณ์"],
+    ["We don't know whether he will come or not.", "เราไม่รู้ว่าเขาจะมาหรือไม่"]] },
+  "vocab-11": { lesson: "transitive", ex: [
+    ["We need to streamline our hiring process.", "เราต้องทำให้กระบวนการจ้างงานคล่องตัวขึ้น"],
+    ["The building will undergo renovation next month.", "อาคารจะได้รับการปรับปรุงเดือนหน้า"],
+    ["All products must comply with safety standards.", "สินค้าทุกชิ้นต้องเป็นไปตามมาตรฐานความปลอดภัย"],
+    ["Employees must adhere to the dress code.", "พนักงานต้องยึดตามกฎการแต่งกาย"]] },
+  "vocab-12": { lesson: "collocation", ex: [
+    ["Refunds are given in accordance with our policy.", "การคืนเงินเป็นไปตามนโยบายของเรา"],
+    ["I am writing on behalf of my manager.", "ฉันเขียนมาในนามของผู้จัดการ"],
+    ["In addition to a salary, we offer a bonus.", "นอกจากเงินเดือน เรายังมีโบนัสให้"],
+    ["The event will go ahead regardless of the weather.", "งานจะจัดต่อไม่ว่าอากาศจะเป็นอย่างไร — ต้องมี of"]] },
+  "vocab-13": { lesson: "collocation", ex: [
+    ["This hotel is highly rated by guests.", "โรงแรมนี้ได้คะแนนสูงจากแขก — highly + V3"],
+    ["This is the highest score this year.", "นี่คือคะแนนสูงสุดของปีนี้"],
+    ["What is the height of the building?", "อาคารนี้สูงเท่าไร — คำนาม"],
+    ["The plane flew high above the clouds.", "เครื่องบินบินสูงเหนือเมฆ — ความสูงจริง"]] },
+
+  // Part 2: ex = คำถามที่ทำให้ตัวเลือกนั้นเป็นคำตอบที่ถูก
+  "l2-01": { lesson: "p2-wh", ex: [
+    ["Where is the training session?", "การอบรมจัดที่ไหน"],
+    ["What time does the workshop begin?", "เวิร์กช็อปเริ่มกี่โมง"],
+    ["Did you enjoy the training yesterday?", "เมื่อวานชอบการอบรมไหม — คำถาม Yes/No"]] },
+  "l2-02": { lesson: "p2-wh", ex: [
+    ["Who's leading the project?", "ใครเป็นผู้นำโปรเจกต์"],
+    ["When is the product launch?", "เปิดตัวสินค้าเมื่อไร"],
+    ["Is this app new?", "แอปนี้ใหม่หรือเปล่า"]] },
+  "l2-03": { lesson: "p2-wh", ex: [
+    ["How did you send the documents?", "ส่งเอกสารด้วยวิธีไหน"],
+    ["Why is the order late?", "ทำไมคำสั่งซื้อล่าช้า"],
+    ["How many boxes arrived?", "มาถึงกี่กล่อง"]] },
+  "l2-04": { lesson: "p2-offer", ex: [
+    ["Shall I book a taxi for you?", "ให้เรียกแท็กซี่ให้ไหม"],
+    ["Where's the printer?", "เครื่องพิมพ์อยู่ไหน"],
+    ["How long was the meeting?", "ประชุมนานแค่ไหน"]] },
+  "l2-05": { lesson: "p2-tag", ex: [
+    ["Who repaired the roof?", "ใครซ่อมหลังคา"],
+    ["Have you finished the report?", "ทำรายงานเสร็จหรือยัง"],
+    ["What should I do with this contract?", "ฉันควรทำอย่างไรกับสัญญานี้"]] },
+  "l2-11": { lesson: "p2-indirect", ex: [
+    ["Should we rent a bigger venue?", "เราควรเช่าสถานที่ใหญ่กว่านี้ไหม — ตอบอ้อมว่างบไม่พอ"],
+    ["When is Mr. Brown retiring?", "คุณบราวน์จะเกษียณเมื่อไร"],
+    ["Did you enjoy the party?", "สนุกกับงานเลี้ยงไหม"]] },
+  "l2-12": { lesson: "p2-indirect", ex: [
+    ["When did you install the software?", "ติดตั้งซอฟต์แวร์เมื่อไร"],
+    ["When will the copier be fixed?", "เครื่องถ่ายเอกสารจะซ่อมเสร็จเมื่อไร"],
+    ["What's special about the new printer?", "เครื่องพิมพ์ใหม่พิเศษอย่างไร"]] },
+  "l2-13": { lesson: "p2-indirect", ex: [
+    ["Where can I see the survey results?", "ดูผลสำรวจได้ที่ไหน — ตอบอ้อมว่าเควินจะนำเสนอ"],
+    ["How did sales change last month?", "ยอดขายเดือนที่แล้วเปลี่ยนไปอย่างไร"],
+    ["Why is the store so busy?", "ทำไมร้านคนเยอะจัง"]] },
+  "l2-14": { lesson: "p2-tag", ex: [
+    ["Is the training still on Wednesday?", "การอบรมยังเป็นวันพุธอยู่ไหม"],
+    ["How often is the budget reviewed?", "ตรวจงบประมาณบ่อยแค่ไหน"],
+    ["Where is the meeting being held?", "ประชุมจัดที่ไหน"]] },
+  "l2-15": { lesson: "p2-indirect", ex: [
+    ["Where's the latest price list?", "รายการราคาล่าสุดอยู่ไหน"],
+    ["When did you last hear from the client?", "ได้ข่าวจากลูกค้าครั้งล่าสุดเมื่อไร"],
+    ["Can I get a map at the information desk?", "ขอแผนที่ที่โต๊ะประชาสัมพันธ์ได้ไหม"]] },
+
+  // Part 3: ใช้บทเรียนตามประเภทคำถาม
+  "l3-01": { lesson: "p3-purpose" }, "l3-02": { lesson: "p3-suggest" }, "l3-03": { lesson: "p3-place" },
+  "l3-04": { lesson: "p3-next" },    "l3-05": { lesson: "p3-detail" },
+  "l3-11": { lesson: "p3-who" },     "l3-12": { lesson: "p3-detail" },  "l3-13": { lesson: "p3-next" },
+  "l3-14": { lesson: "p3-purpose" }, "l3-15": { lesson: "p3-detail" },  "l3-16": { lesson: "p3-suggest" },
+  "l3-17": { lesson: "p3-purpose" }, "l3-18": { lesson: "p3-graphic" }, "l3-19": { lesson: "p3-next" },
+  "l3-20": { lesson: "p3-who" },     "l3-21": { lesson: "p3-implied" }, "l3-22": { lesson: "p3-next" },
+};
+
 // คำศัพท์ธุรกิจ: { w: คำ, pos: ชนิดคำ, th: ความหมาย, ex: ตัวอย่างประโยค }
 const VOCAB = [
   { w: "invoice", pos: "n.", th: "ใบแจ้งหนี้", ex: "Please pay the invoice within 30 days." },
@@ -871,6 +1351,7 @@ const VOCAB = [
    ===================================================================== */
 (function validateBank() {
   const ids = new Set();
+  Object.keys(DETAILS).forEach(id => console.assert(QUESTIONS.some(q => q.id === id), `DETAILS: ไม่พบโจทย์ id "${id}"`));
   QUESTIONS.forEach(q => {
     const tag = `โจทย์ ${q.id}:`;
     if (q.convo) {   // ดึงบทพูด/คำแปล/ตารางจาก CONVERSATIONS มาใส่ในโจทย์
@@ -878,6 +1359,9 @@ const VOCAB = [
       console.assert(c, tag, `ไม่พบ convo "${q.convo}" ใน CONVERSATIONS`);
       if (c) Object.assign(q, { audio: c.audio, th: c.th, graphic: c.graphic });
     }
+    if (DETAILS[q.id]) Object.assign(q, DETAILS[q.id]);   // ดึงคำอธิบายละเอียดมาใส่
+    console.assert(!q.lesson || LESSONS[q.lesson], tag, `ไม่พบ lesson "${q.lesson}" ใน LESSONS`);
+    console.assert(!q.ex || q.ex.length === q.choices.length, tag, "ex ต้องมีจำนวนเท่ากับ choices");
     console.assert(!ids.has(q.id), tag, "id ซ้ำ"); ids.add(q.id);
     console.assert(q.cat in CATEGORIES, tag, "cat ไม่มีใน CATEGORIES");
     if (q.audio) console.assert(q.audio.length && q.audio.every(l => l.who && l.text), tag, "audio ต้องเป็น [{who, text}]");
@@ -924,7 +1408,35 @@ const blankHTML = (q, word) => q.q.replace("-------", word
 // ข้อความหลักของโจทย์ (Part 5 = ประโยคเติมคำ, Listening = คำถาม)
 const stem = (q, word) => q.audio ? q.q : blankHTML(q, word);
 
-const settings = { cat: "all", level: "all", count: 10, limit: 0, rate: 1 };   // limit = วินาทีต่อข้อ (0 = ไม่จำกัด)
+// กล่อง "อธิบายแบบละเอียด" (ใช้ทั้งหน้าเฉลยและหน้าสรุปผล)
+function detailHTML(q, open) {
+  if (!q.lesson && !q.ex) return "";
+  const L = LESSONS[q.lesson];
+  const exItem = ([en, th]) => `<li><span class="en">${en}</span>${th ? `<br><span class="muted">${th}</span>` : ""}</li>`;
+  // ทำตัวหนาคำตอบในประโยคตัวอย่าง (ถ้าเจอ)
+  const hl = (s, w) => s.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), m => `<b>${m}</b>`);
+  return `
+    <details class="more"${open ? " open" : ""}>
+      <summary>📖 อธิบายแบบละเอียด + ตัวอย่าง (สำหรับมือใหม่)</summary>
+      <div class="more-body">
+        ${L ? `<div class="lesson">
+          <h4>${L.title}</h4>
+          <ul>${L.points.map(p => `<li>${p}</li>`).join("")}</ul>
+          <div class="ex-label">ตัวอย่าง</div>
+          <ul class="exs">${L.examples.map(exItem).join("")}</ul>
+          <div class="tip">💡 จำง่าย: ${L.tip}</div>
+        </div>` : ""}
+        ${q.ex ? `<div class="ex-label">${q.hideChoices
+            ? "แต่ละตัวเลือก จะเป็นคำตอบที่ถูก ถ้าคำถามคือ…"
+            : "แต่ละตัวเลือก ใช้ถูกในประโยคแบบไหน"}</div>
+          <ul class="exs">${q.ex.map(([en, th], j) => `<li class="${j === q.answer ? "is-ans" : ""}">
+            <b>(${LETTERS[j]}) <span class="en">${q.choices[j]}</span></b>${j === q.answer ? " ✓ คำตอบข้อนี้" : ""}<br>
+            <span class="en">${q.hideChoices ? en : hl(en, q.choices[j])}</span><br><span class="muted">${th}</span></li>`).join("")}</ul>` : ""}
+      </div>
+    </details>`;
+}
+
+const settings = { cat: "all", level: "all", count: 10, limit: 0, rate: 1, detail: false };   // detail = เปิดกล่องละเอียดค้างไว้   // limit = วินาทีต่อข้อ (0 = ไม่จำกัด)
 const levelOf = q => q.level || 1;   // 1 = พื้นฐาน, 2 = ระดับสอบจริง
 
 // สุ่มลำดับโดยให้ข้อที่ใช้บทสนทนาเดียวกันอยู่ติดกันตามลำดับเดิม แล้วตัดให้ไม่เกิน count (0 = ทั้งหมด)
@@ -1165,9 +1677,12 @@ function pick(i) {
       ${moreInGroup ? "" : `<div class="th">แปล: ${q.th}</div>`}
       <div><b>คำอธิบาย:</b> ${q.explain}</div>
       <ul class="why">${q.why.map((w, j) => `<li><b>(${LETTERS[j]}) <span class="en">${q.choices[j]}</span></b> — ${w}</li>`).join("")}</ul>
+      ${detailHTML(q, settings.detail)}
     </div>
     <div class="next-wrap"><button class="btn primary block" id="nextBtn">${last ? "ดูสรุปผลคะแนน" : "ข้อต่อไป ▸"}</button></div>`;
   $("nextBtn").onclick = next;
+  const more = $("feedback").querySelector("details.more");
+  if (more) more.ontoggle = () => settings.detail = more.open;   // จำไว้: เปิดค้างในข้อถัดไปด้วย
   $("nextBtn").focus({ preventScroll: true });
   tick();
 }
@@ -1179,7 +1694,7 @@ function next() {
 
 document.addEventListener("keydown", e => {
   if (!quiz || quiz.done || $("quiz").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.target.closest && e.target.closest("button") && (e.key === "Enter" || e.key === " ")) return; // ให้ปุ่มที่โฟกัสทำงานเอง
+  if (e.target.closest && e.target.closest("button, summary") && (e.key === "Enter" || e.key === " ")) return; // ให้ปุ่ม/กล่องที่โฟกัสทำงานเอง
   const n = quiz.list[quiz.i].choices.length, k = e.key.toLowerCase();
   const idx = "abcd".indexOf(k) >= 0 ? "abcd".indexOf(k) : "1234".indexOf(k);
   if (quiz.picked === null && idx >= 0 && idx < n) pick(idx);
@@ -1241,6 +1756,7 @@ function renderResult(score, totalSec, parts) {
         <div class="ans">คุณตอบ: <b style="color:var(--bad)">${a.picked === -1 ? "หมดเวลา" : `(${LETTERS[a.picked]}) ${q.choices[a.picked]}`}</b>
           · เฉลย: <b style="color:var(--ok)">(${LETTERS[q.answer]}) ${q.choices[q.answer]}</b></div>
         <div class="muted" style="font-size:.95rem">${q.explain}</div>
+        ${detailHTML(q, false)}
       </div>`;
     }).join("")}`;
   $("againBtn").onclick = () => { quiz = null; renderHome(); };
